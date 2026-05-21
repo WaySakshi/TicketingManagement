@@ -1,0 +1,366 @@
+﻿@model IEnumerable<HolidayMasterViewModels>
+@using Kendo.Mvc.UI
+@using TicketingModel.Holiday
+
+@{
+    ViewBag.Title = "Holiday";
+}
+
+<div class="row mx-0">
+    <div class="col-12 px-0">
+        <ul class="list-inline _headDesign py-1 _borderBottomDashed d-flex justify-content-between themeBg">
+            <li class="list-inline-item">
+                <h4 class="_PageHead PageTitle">Holiday Calendar</h4>
+            </li>
+           
+        </ul>
+    </div>
+
+    <div class="col-12 px-0">
+      
+        <script id="holiday-template" type="text/x-kendo-template">
+            <div class="holiday-event">
+                <div class="holiday-title">
+                    <span class="k-icon k-i-calendar"></span>
+                    #: title #
+                </div>
+                <div class="holiday-date">
+                    #: kendo.toString(start, "dd MMM") #
+                </div>
+            </div>
+        </script>
+
+        @(Html.Kendo().Scheduler<HolidaySchedulerViewModel>()
+                .Name("holidayScheduler")
+                @* .Events(e => e.Save("onSchedulerSave")
+                .Remove("onSchedulerRemove")) *@
+                .Date(DateTime.Today)
+                .StartTime(DateTime.Today.AddHours(7))
+                .Height(650)
+                .EventTemplateId("holiday-template")
+                .Views(views =>
+                {
+                    views.MonthView();
+                })
+                .Editable(editable => editable.TemplateId("customEditorTemplate"))
+                .Events(e => e.Edit("onSchedulerEdit")
+                .Save("onSchedulerSave")
+                .Remove("onSchedulerRemove"))
+                .DataSource(d => d
+                .Model(m =>
+                {
+                    m.Id(f => f.Id);
+                    m.Field(f => f.Title).DefaultValue("Holiday");
+                    m.Field(f => f.Start).DefaultValue(DateTime.Today);
+                    m.Field(f => f.End).DefaultValue(DateTime.Today.AddDays(1));
+                    m.Field(f => f.IsAllDay).DefaultValue(true);
+                    m.Field(f => f.DepartmentIds);
+                })
+                .Read("GetHolidayList", "Holiday")
+                .Create("Create", "Holiday")
+                .Update("Edit", "Holiday")
+                .Destroy("Delete", "Holiday")
+                )
+                )
+
+    </div>
+</div>
+
+<style>
+    /* Scheduler Event Styling */
+    .holiday-event {
+        background: linear-gradient(135deg, #ff6a5c, #ff3d2e);
+        color: #fff;
+        border-radius: 6px;
+        padding: 2px 6px;
+        font-family: "Segoe UI", sans-serif;
+        line-height: 1.2;
+        overflow: hidden;
+    }
+
+    /* Holiday Title */
+    .holiday-title {
+        font-size: 11px; /* Reduced font size */
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Holiday Date */
+    .holiday-date {
+        font-size: 9px;
+        opacity: 0.9;
+    }
+
+    /* Remove default Kendo background */
+    .k-scheduler .k-event {
+        border: none !important;
+        background: transparent !important;
+    }
+
+    /* Ensure event fills the cell neatly */
+    .k-scheduler-monthview .k-event {
+        margin: 2px 4px;
+        padding: 0;
+    }
+
+    /* Improve month cell visibility */
+    .k-scheduler-monthview .k-scheduler-datecolumn {
+        font-weight: 600;
+    }
+
+    /* Highlight hover effect */
+    .k-scheduler .k-event:hover .holiday-event {
+        background: linear-gradient(135deg, #ff3d2e, #d93025);
+    }
+
+    /* Adjust day cell height for clarity */
+    .k-scheduler-monthview .k-scheduler-table td {
+        height: 90px;
+    }
+
+    /* Center events neatly */
+    .k-scheduler-monthview .k-event {
+        border-radius: 6px;
+    }
+
+    /* Improve header styling */
+    .k-scheduler-toolbar {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    /* Better calendar title */
+    .PageTitle {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    /* Scheduler Popup Styling */
+    .custom-scheduler-editor {
+        padding: 10px;
+    }
+
+    .editor-field {
+        margin-bottom: 12px;
+    }
+
+    .editor-label {
+        font-weight: 600;
+        color: #2c3e50;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .custom-input {
+        width: 100%;
+        border-radius: 6px;
+        padding: 8px;
+    }
+
+    .custom-textarea {
+        width: 100%;
+        height: 80px;
+        resize: none;
+        border-radius: 6px;
+        padding: 8px;
+    }
+
+    /* Checkbox Alignment */
+    .checkbox-field {
+        display: flex;
+        align-items: center;
+    }
+
+    /* MultiSelect Styling */
+    .k-multiselect {
+        border-radius: 6px !important;
+        min-height: 38px;
+    }
+
+        /* Dynamic Tag Wrapping */
+        .k-multiselect .k-chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+    /* Popup Header */
+    .k-window-title {
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    /* Popup Buttons */
+    .k-scheduler-update {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+    }
+
+    .k-scheduler-cancel {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+</style>
+
+<script id="customEditorTemplate" type="text/x-kendo-template">
+    <div class="k-edit-form-container custom-scheduler-editor">
+
+            <!-- Departments -->
+    <div class="editor-field">
+        <label for="DepartmentIdsEditor" class="editor-label">
+            <i class="k-icon k-i-group"></i> Departments
+        </label>
+        <select id="DepartmentIdsEditor"
+                name="DepartmentIds"
+                multiple="multiple"
+                style="width:100%;"></select>
+    </div>
+
+        <!-- Title -->
+        <div class="editor-field">
+            <label class="editor-label">
+                <i class="k-icon k-i-edit"></i> Title
+            </label>
+            <input type="text"
+                   name="Title"
+                   class="k-textbox custom-input"
+                   placeholder="Enter holiday title"
+                   data-bind="value:title" />
+        </div>
+
+        <!-- Start Date -->
+        <div class="editor-field">
+            <label class="editor-label">
+                <i class="k-icon k-i-calendar"></i> Start Date
+            </label>
+            <input type="text"
+                   name="Start"
+                   data-role="datetimepicker"
+                   data-bind="value:start" />
+        </div>
+
+        <!-- End Date -->
+        <div class="editor-field">
+            <label class="editor-label">
+                <i class="k-icon k-i-calendar"></i> End Date
+            </label>
+            <input type="text"
+                   name="End"
+                   data-role="datetimepicker"
+                   data-bind="value:end" />
+        </div>
+
+        <!-- All Day -->
+        <div class="editor-field checkbox-field">
+            <label>
+                <input type="checkbox"
+                       name="IsAllDay"
+                       data-bind="checked:isAllDay" />
+                <span>All Day Event</span>
+            </label>
+        </div>
+
+        <!-- Description -->
+        <div class="editor-field">
+            <label class="editor-label">
+                <i class="k-icon k-i-comment"></i> Description
+            </label>
+            <textarea name="Description"
+                      class="k-textbox custom-textarea"
+                      placeholder="Enter description"
+                      data-bind="value:description"></textarea>
+        </div>
+
+    </div>
+</script>
+
+<script>
+    function onSchedulerSave(e) {
+        var scheduler = $("#holidayScheduler").data("kendoScheduler");
+
+        setTimeout(function () {
+        scheduler.dataSource.read();
+        scheduler.refresh();
+        }, 100);
+        // Delay ensures Create/Update completes before refresh
+        // setTimeout(function () {
+        //     scheduler.dataSource.read();
+        // }, 200);
+    }
+
+    function onSchedulerRemove(e) {
+        var scheduler = $("#holidayScheduler").data("kendoScheduler");
+
+        scheduler.one("dataBound", function () {
+        scheduler.refresh();
+        });
+
+        scheduler.dataSource.read();
+        // setTimeout(function () {
+        //     scheduler.dataSource.read();
+        // }, 200);
+    }
+
+           function onSchedulerEdit(e) {
+        console.log("Scheduler Edit Triggered");
+
+        var container = e.container;
+        var model = e.event;
+        var departmentDropdown = container.find("#DepartmentIdsEditor");
+
+        // Prevent duplicate initialization
+        if (departmentDropdown.data("kendoMultiSelect")) {
+            departmentDropdown.data("kendoMultiSelect").destroy();
+            departmentDropdown.empty();
+        }
+
+        departmentDropdown.kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            placeholder: "-- Select Departments --",
+            filter: "contains",
+            autoBind: true,
+            valuePrimitive: true,
+            tagMode: "multiple",
+            autoClose: false,
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@Url.Action("GetDepartmentsdropdown", "Holiday")",
+                        type: "GET",
+                        dataType: "json"
+                    }
+                }
+            },
+            value: model.DepartmentIds || [],
+            change: adjustMultiSelectHeight,
+            dataBound: adjustMultiSelectHeight
+        });
+    }
+
+    // Function to dynamically increase height
+    function adjustMultiSelectHeight() {
+        var multiSelect = $("#DepartmentIdsEditor").data("kendoMultiSelect");
+        if (!multiSelect) return;
+
+        var tagList = multiSelect.tagList;
+        var tagCount = multiSelect.value().length;
+
+        if (tagCount > 2) {
+            tagList.css({
+                "max-height": "80px",
+                "overflow-y": "auto",
+                "white-space": "normal"
+            });
+        } else {
+            tagList.css({
+                "max-height": "none",
+                "overflow": "hidden"
+            });
+        }
+    }
+</script>
+

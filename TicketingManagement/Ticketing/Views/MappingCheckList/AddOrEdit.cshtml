@@ -1,0 +1,139 @@
+@model TicketingModel.MappingCheckList.MappingCheckListViewModel
+
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<form id="MappingCheckListForm">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <div class="mb-3">
+        <label asp-for="CheckListId" class="form-label position-relative">CheckList</label>
+        <span class="asterisk_input ps-2"></span>
+        @(
+                Html.Kendo().ComboBoxFor(m => m.CheckListId)
+                .DataTextField("Name")
+                .DataValueField("Id")
+                .Placeholder("--Select CheckList--")
+                .Filter(FilterType.Contains)
+                .AutoBind(true)
+                .HtmlAttributes(new { required = "required" })
+                .DataSource(source =>
+                {
+                    source.Ajax()
+                    .PageSize(100)
+                    .ServerOperation(true)
+                    .Read(read => read.Action("GetCheckListDropdown", "CheckList"));
+                })
+                )
+        <span asp-validation-for="CheckListId" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MachineId" class="form-label position-relative">Machine</label>
+        <span class="asterisk_input ps-2"></span>
+        @(
+                Html.Kendo().ComboBoxFor(m => m.MachineId)
+                .DataTextField("Name")
+                .DataValueField("Id")
+                .Placeholder("--Select Machine--")
+                .Filter(FilterType.Contains)
+                .AutoBind(true)
+                .HtmlAttributes(new { required = "required" })
+                .DataSource(source =>
+                {
+                    source.Ajax()
+                    .PageSize(100)
+                    .ServerOperation(true)
+                    .Read(read => read.Action("GetItem", "Item"));
+                })
+                )
+        <span asp-validation-for="MachineId" class="text-danger small"></span>
+    </div>
+
+    <div class="text-end">
+        <button type="button" class="btn btn-sm btn-primary" onclick="submitMappingCheckListForm()">
+            <i class="fa-solid fa-floppy-disk me-1"></i>Save
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .text-danger {
+            color: #dc3545 !important;
+            font-size: 0.875rem;
+        }
+    </style>
+}
+
+<script>
+    function submitMappingCheckListForm() {
+        if (!$("#MappingCheckListForm").valid()) return;
+
+        if (!validateCheckListId()) return;
+        if (!validateMachineId()) return;
+
+        var formData = $("#MappingCheckListForm").serializeArray();
+
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "MappingCheckList")',
+            type: 'POST',
+            data: $.param(formData),
+            success: function (response) {
+                if (response.success) {
+                    MappingCheckListWindow.close();
+                    $("#gridMappingCheckList").data("kendoGrid").dataSource.read();
+                    showToast("Saved successfully!", "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+            }
+        });
+    }
+
+    function validateCheckListId() {
+        var val = $("#CheckListId").val();
+        if (!val || val === "") {
+            showToast("CheckList is required.", "error");
+            return false;
+        }
+        return true;
+    }
+
+    function validateMachineId() {
+        var val = $("#MachineId").val();
+        if (!val || val === "") {
+            showToast("Machine is required.", "error");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+<style>
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+
+        .toast-message.error,
+        .toast-message.err {
+            background-color: #dc3545 !important;
+            color: #fff !important;
+        }
+</style>

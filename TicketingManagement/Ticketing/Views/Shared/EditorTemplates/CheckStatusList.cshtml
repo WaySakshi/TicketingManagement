@@ -1,0 +1,15 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.TicketDetails.CheckStatusDto
+
+@(Html.Kendo().ComboBoxFor(m => m)
+    .DataTextField("Name")
+    .DataValueField("Id")
+    .Placeholder("--Select Status--")
+    .Filter(FilterType.Contains)
+    .AutoBind(true)
+    .DataSource(source =>
+    {
+        source.Read(read => read
+            .Action("GetCheckStatusDropdown", "TicketDetails"));
+    })
+)

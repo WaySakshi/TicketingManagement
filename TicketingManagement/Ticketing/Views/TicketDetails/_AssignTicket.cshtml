@@ -1,0 +1,746 @@
+﻿@model TicketingModel.TicketDetails.TicketDetailsViewModel
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using TicketingModel.TicketDetails
+
+@{
+    bool isServiceEngineer = ViewBag.UserTypeName == "Service Engineer";
+    bool isAdmin = ViewBag.UserTypeName == "Admin";
+    bool isCustomer = ViewBag.UserTypeName == "Customer";
+    bool isClosed = Model.StatusId == 3;
+}
+
+<!--  Kendo CSS - partial view ke liye explicitly load karo agar layout mein nahi hai -->
+
+<form id="AssignTicketForm" enctype="multipart/form-data">
+    <input type="hidden" id="TicketId" name="Id" value="@Model.Id" />
+    <input type="hidden" id="HiddenTicketNo" name="TicketNo" value="@Model.TicketNo" />
+    <input type="hidden" id="CustomerId" value="@Model.CustomerId" />
+    <input type="hidden" id="MachineId" value="@Model.MachineId" />
+
+    <!-- ================= Ticket Info ================= -->
+    <div class="row mb-3">
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Ticket No</label>
+            <input type="text" class="form-control" value="@Model.TicketNo" readonly />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Create Date &amp; Time</label>
+            <input type="text" class="form-control"
+                   value="@Model.CreatedOn.ToString("dd/MM/yyyy  HH:mm")" readonly />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Machine</label>
+            <input type="text" class="form-control" value="@Model.ItemName" readonly />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Type</label>
+            <input type="text" class="form-control" value="@Model.ComplaintTypeName" readonly />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Reason</label>
+            <input type="text" class="form-control" value="@Model.ComplainReasonName" readonly />
+        </div>
+
+        <!-- Assign To -->
+        <div class="col-md-4 mb-2 customer-hide">
+            <span class="asterisk_input ps-2"></span>
+            <label class="form-label">
+                @(Model.ComplaintTypeName == "Preventive Maintenance" ? "Lead Engineer" : "Assign To")
+            </label>
+            @(Html.Kendo().ComboBoxFor(m => m.AssignedTo)
+                        .DataTextField("Name")
+                        .DataValueField("Id")
+                        .Placeholder("--select--")
+                        .Filter(FilterType.Contains)
+                        .HtmlAttributes(new { required = "required" })
+                        .AutoBind(true)   
+                        .Enable(!isServiceEngineer && !isClosed)
+                        .Events(e => e.Change("onLeadEngineersChange"))
+                        .DataSource(source =>
+                        {
+                            source.Read(read => read
+                            .Action("GetServiceEngineersByCustomer", "TicketDetails")
+                            .Data("function() { return { customerId: $('#CustomerId').val() }; }"));
+                        })
+                        )
+            <span asp-validation-for="AssignedTo" class="text-danger small"></span>
+        </div>
+
+        <!-- Priority -->
+        <div class="col-md-4 mb-2 customer-hide">
+            <label class="form-label">Priority</label>
+            @(Html.Kendo().ComboBoxFor(m => m.PriorityId)
+                        .DataTextField("Name")
+                        .DataValueField("Id")
+                        .Placeholder("--select--")
+                        .Filter(FilterType.Contains)
+                        .AutoBind(true)
+                        .Enable(!isClosed)
+                        .DataSource(source =>
+                        {
+                            source.Ajax()
+                            .Read(read => read.Action("GetPrioritysdropdown", "Priority"));
+                        })
+                        )
+            <span asp-validation-for="PriorityId" class="text-danger small"></span>
+        </div>
+
+        <!-- Status -->
+        <div class="col-md-4 mb-2 customer-hide">
+            <span class="asterisk_input ps-2"></span>
+            <label class="form-label">Status</label>
+            @(Html.Kendo().ComboBoxFor(m => m.StatusId)
+                        .DataTextField("Name")
+                        .DataValueField("Id")
+                        .Placeholder("--select--")
+                        .Filter(FilterType.Contains)
+                        .AutoBind(true)
+                        .Enable(!isClosed && !isCustomer)
+                        .Template(
+                        "# if (Name == 'Active') { #<span class='badge bg-success'>#= Name #</span>" +
+                        "# } else if (Name == 'In Progress') { #<span class='badge bg-primary'>#= Name #</span>" +
+                        "# } else if (Name == 'Pending') { #<span class='badge bg-warning text-dark'>#= Name #</span>" +
+                        "# } else if (Name == 'Closed') { #<span class='badge bg-danger'>#= Name #</span>" +
+                        "# } else { #<span class='badge bg-secondary'>#= Name #</span># } #"
+                        )
+                        .DataSource(source =>
+                        {
+                            source.Ajax()
+                            .Read(read => read.Action("GetStatusesDropdown", "Status"));
+                        })
+                        )
+            <span asp-validation-for="StatusId" class="text-danger small"></span>
+        </div>
+
+    </div>
+
+    <!-- ================= Alternate Contact ================= -->
+    @if (Model.CustomerId == null &&
+        (Model.AlternateEmail != null || Model.AlternateMobile != null || Model.AlternateName != null))
+    {
+        <hr />
+        <h6 class="fw-bold text-secondary mb-3">Alternate Contact Details (Optional)</h6>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="AlternateName" class="form-label">Name</label>
+                <input asp-for="AlternateName" class="form-control" readonly />
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="AlternateEmail" class="form-label">Email</label>
+                <input asp-for="AlternateEmail" class="form-control" readonly />
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="AlternateMobile" class="form-label">Mobile</label>
+                <input asp-for="AlternateMobile" class="form-control" readonly />
+            </div>
+        </div>
+    }
+
+    @if (Model.ComplaintTypeName == "Preventive Maintenance")
+    {
+        <!-- ================= Supportive Electrical Engineers ================= -->
+        <div class="section-card mb-3">
+            <div class="section-header">Supportive Electrical Engineers</div>
+            @Html.Hidden("SupportiveElectricalListJson")
+            @(Html.Kendo().Grid<SupportiveElectricalEngineerViewModel>()
+                    .Name("electricalEngineerGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(p => p.Id).Hidden();
+                        columns.Bound(p => p.EngineerId).Hidden();
+                        columns.Bound(p => p.EngineerList)
+                    .Title("Name")
+                    .ClientTemplate("#= getEngineerValue(EngineerList) #")
+                    .Width(150);
+                        columns.Bound(p => p.PhoneNo).Width(120);
+                        columns.Bound(p => p.Email).Width(160);
+                        columns.Bound(p => p.StatusList)
+                    .Title("Status")
+                    .ClientTemplate("#= getStatusValue(StatusList) #")
+                   // .EditorTemplateName("EngineerList")
+                    .Width(130);
+                        columns.Command(command =>
+                    {
+                        command.Destroy().Text("").HtmlAttributes(new
+                        {
+                            style = "min-width:0px;",
+                            onclick = "if(confirm('Are you sure?')){return true;}else{event.stopPropagation();event.preventDefault();};"
+                        });
+                    }).Width(60).Title("Action");
+                    })
+                    .ToolBar(t => t.Create())
+                    .Editable(e => e
+                    .Mode(GridEditMode.InCell)
+                    .DisplayDeleteConfirmation(false)
+                    .CreateAt(GridInsertRowPosition.Bottom))
+                    .DataSource(ds => ds
+                    .Ajax()
+                    .Model(m =>
+                    {
+                        m.Id(p => p.Id);
+                        m.Field(p => p.EngineerList).DefaultValue(new EngineerDto());
+                        m.Field(p => p.StatusList).DefaultValue(new StatusDto());
+                    })
+                    .Read(r => r.Action("GetElectricalEngineers", "TicketDetails")
+                    //.Data("function() { return { ticketId: $('#TicketId').val() }; }")
+                    .Data("function() {return {ticketId: $('#TicketId').val(),leadEngineerId: $('#AssignedTo').val()}; }"))
+                    )
+                    .HtmlAttributes(new { style = "width:100%" })
+                    )
+        </div>
+        <!-- ================= Supportive Mechanical Engineers ================= -->
+        <div class="section-card mb-3">
+            <div class="section-header">Supportive Mechanical Engineers</div>
+            @Html.Hidden("SupportiveMechanicalListJson")
+            @(Html.Kendo().Grid<SupportiveMechanicalEngineerViewModel>()
+                    .Name("mechanicalEngineerGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(p => p.Id).Hidden();
+                        columns.Bound(p => p.EngineerId).Hidden();
+                        columns.Bound(p => p.EngineerList)
+                    .Title("Name")
+                    .ClientTemplate("#= getEngineerValue(EngineerList) #")
+                    .EditorTemplateName("MechanicalEngineers")
+                    .Width(150);
+                        columns.Bound(p => p.PhoneNo).Width(120);
+                        columns.Bound(p => p.Email).Width(160);
+                        columns.Bound(p => p.StatusList)
+                    .Title("Status")
+                    .ClientTemplate("#= getStatusValue(StatusList) #")
+                    .Width(130);
+                        columns.Command(command =>
+                    {
+                        command.Destroy().Text("").HtmlAttributes(new
+                        {
+                            style = "min-width:0px;",
+                            onclick = "if(confirm('Are you sure?')){return true;}else{event.stopPropagation();event.preventDefault();};"
+                        });
+                    }).Width(60).Title("Action");
+                    })
+                    .ToolBar(t => t.Create())
+                    .Editable(e => e
+                    .Mode(GridEditMode.InCell)
+                    .DisplayDeleteConfirmation(false)
+                    .CreateAt(GridInsertRowPosition.Bottom))
+                    .DataSource(ds => ds
+                    .Ajax()
+                    .Model(m =>
+                    {
+                        m.Id(p => p.Id);
+                        m.Field(p => p.EngineerList).DefaultValue(new EngineerDto());
+                        m.Field(p => p.StatusList).DefaultValue(new StatusDto());
+                    })
+                    .Read(r => r.Action("GetMechanicalEngineers", "TicketDetails")
+                    //.Data("function() { return { ticketId: $('#TicketId').val() }; }")
+                    .Data("function() {  return { ticketId: $('#TicketId').val(),leadEngineerId: $('#AssignedTo').val()};}"))
+                    )
+                    .HtmlAttributes(new { style = "width:100%" })
+                    )
+    </div>
+        }
+
+
+    <!-- ================= Description ================= -->
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="4" readonly>@Model.Description</textarea>
+    </div>
+
+    @if (Model.ComplaintTypeName == "Preventive Maintenance")
+    {
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="section-card">
+                    <div class="section-header">Checklist Items</div>
+                    @Html.Hidden("CheckListJson")
+                    @(Html.Kendo().Grid<ChecklistItemViewModel>()
+                                    .Name("checklistGrid")
+                                    .Columns(columns => 
+                                    {
+                                        columns.Bound(p => p.Id).Hidden();
+                                        columns.Bound(p => p.ChecklistId).Hidden();
+                                        columns.Bound(p => p.TicketId).Hidden();
+
+                                        columns.Bound(p => p.ChecklistDescription)
+                                    .Title("Description")
+                                    .Width(250)
+                                    .Editable("function(){ return false; }");
+
+                                        columns.Bound(p => p.IsMandatory)
+                                    .Title("Mandatory")
+                                    .Width(100)
+                                    .Editable("function(){ return false; }")
+                                    .ClientTemplate(
+                                    "<input type='checkbox' disabled " +
+                                    "#= IsMandatory ? 'checked' : '' # />"
+                                    );
+                                        columns.Bound(p => p.Remarks)
+                                    .Title("Remarks");
+                                        columns.Bound(p => p.IsDone)
+                                    .Title("Is Done")
+                                    .Width(80)
+                                    .ClientTemplate(
+                                    "<input type='checkbox' " +
+                                    "#= IsDone ? 'checked' : '' # " +
+                                    "onchange='setIsDone(this, #= Id #)' />"
+                                    );
+
+
+                                    })
+                                    .Editable(e => e
+                                    .Mode(GridEditMode.InCell)
+                                    .DisplayDeleteConfirmation(false))
+                                    .DataSource(ds => ds
+                                    .Ajax()
+                                    .Model(m =>
+                                    {
+                                        m.Id(p => p.Id);
+                                        m.Field(p => p.ChecklistDescription).Editable(false);
+                                        m.Field(p => p.IsMandatory).Editable(false);
+                                        m.Field(p => p.IsDone).Editable(false); // checkbox se handle hoga
+                                    })
+                                    .Read(r => r.Action("GetChecklistItems", "TicketDetails")
+                                    .Data("function() { return { ticketId: $('#TicketId').val() }; }"))
+                                    )
+                                    .HtmlAttributes(new { style = "width:100%" })
+                                    )
+            </div>
+        </div>
+    </div>
+        }
+
+
+    <!-- ================= Remark ================= -->
+    <div id="remarkContainer" class="mb-3" style="display:none;">
+        <label asp-for="Remark" class="form-label">Remark</label>
+        <textarea asp-for="Remark" id="Remark" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Remark" class="text-danger small"></span>
+    </div>
+
+    <!-- ================= Save Button ================= -->
+    <div class="text-end">
+        <button type="button" id="btnSaveTicket"
+                class="btn btn-sm btn-primary"
+                onclick="submitAssignTicketForm()">
+            <span class="btn-text"><i class="fa-solid fa-floppy-disk me-1"></i> Save</span>
+            <span class="btn-loader d-none"><i class="fa fa-spinner fa-spin me-1"></i> Saving...</span>
+        </button>
+    </div>
+</form>
+
+<!--  Scripts INLINE - section Scripts partial view mein kaam nahi karta -->
+<style>
+    .text-danger {
+        color: #dc3545 !important;
+        font-size: 0.875rem;
+    }
+</style>
+
+<script>
+    // ── Page-level flags ───────────────────────────────────────────────────────
+    var PAGE_USER_TYPE      = '@ViewBag.UserTypeName';
+    var PAGE_STATUS_ID      = '@Model.StatusId';
+    var PAGE_IS_SERVICE_ENG = (PAGE_USER_TYPE === 'Service Engineer');
+    var PAGE_IS_ADMIN       = (PAGE_USER_TYPE === 'Admin');
+    var PAGE_IS_CUSTOMER    = (PAGE_USER_TYPE === 'Customer');
+    var PAGE_IS_CLOSED      = (PAGE_STATUS_ID === '3');
+    var PAGE_IS_EDITABLE    = (PAGE_IS_ADMIN || PAGE_IS_SERVICE_ENG);
+
+    // ── Helpers ────────────────────────────────────────────────────────────────
+    function getCombo(sel) { return $(sel).data("kendoComboBox") || null; }
+
+    function disableAllKendo(container) {
+        $(container).find("[data-role]").each(function () {
+            var w = kendo.widgetInstance($(this));
+            if (w && typeof w.enable === "function") w.enable(false);
+        });
+    }
+
+    function resetSubmitButton() {
+        $("#btnSaveTicket").prop("disabled", false)
+            .find(".btn-text").removeClass("d-none");
+        $("#btnSaveTicket .btn-loader").addClass("d-none");
+    }
+
+    // ── IsDone checkbox handler ────────────────────────────────────────────────
+    // Ye function checkbox change hone par Kendo dataSource mein IsDone update karta hai
+    function setIsDone(checkbox, itemId) {
+        var grid = $("#checklistGrid").data("kendoGrid");
+        if (!grid) return;
+
+        var allItems = grid.dataSource.data();
+        var targetItem = null;
+
+        // Loop se dhundo — loose == use karo (int vs string safe)
+        for (var i = 0; i < allItems.length; i++) {
+            if (allItems[i].Id == itemId) {
+                targetItem = allItems[i];
+                break;
+            }
+        }
+
+        if (targetItem) {
+            targetItem.set("IsDone", checkbox.checked); // boolean set karo
+        }
+    }
+
+    // ── Remark visibility ──────────────────────────────────────────────────────
+    function toggleRemark() {
+        var combo = getCombo("#StatusId");
+        var val   = combo ? combo.value() : $("#StatusId").val();
+
+        if (val == "3") {
+            $("#remarkContainer").show();
+            var canEdit = PAGE_IS_EDITABLE && !PAGE_IS_CLOSED;
+            $("#Remark").prop("readonly", !canEdit).prop("disabled", !canEdit);
+        } else {
+            $("#remarkContainer").hide();
+            $("#Remark").val("");
+        }
+    }
+
+    // ── Engineer duplicate + autofill ──────────────────────────────────────────
+    function onComboChange(e, gridSelector, listField) {
+        var combo = e.sender;
+        var selectedItem = combo.dataItem();
+        if (!selectedItem) return;
+
+        var grid = gridSelector
+            ? $(gridSelector).data("kendoGrid")
+            : combo.element.closest("[data-role='grid']").data("kendoGrid");
+
+        var data        = grid.dataSource.data();
+        var currentRow  = grid.editable.element.closest("tr");
+        var currentItem = grid.dataItem(currentRow);
+
+        var exists = data.some(function (item) {
+            if (item === currentItem) return false;
+            return item[listField] && item[listField].Id === selectedItem.Id;
+        });
+
+        if (exists) {
+            showToast("This " + listField.replace("List", "") + " is already added.", "error");
+            combo.value(null);
+            combo.text("");
+        }
+    }
+
+    function onEngineerChange(e) {
+        var combo        = e.sender;
+        var selectedItem = combo.dataItem();
+        if (!selectedItem || !selectedItem.Id) return;
+
+        var grid        = combo.element.closest("[data-role='grid']").data("kendoGrid");
+        var data        = grid.dataSource.data();
+        var currentRow  = grid.editable.element.closest("tr");
+        var currentItem = grid.dataItem(currentRow);
+
+        // Duplicate check
+        var exists = data.some(function (item) {
+            if (item === currentItem) return false;
+            return item.EngineerList && item.EngineerList.Id === selectedItem.Id;
+        });
+
+        if (exists) {
+            showToast("This engineer is already added.", "error");
+            combo.value(null);
+            combo.text("");
+            return;
+        }
+
+        // Auto-fill PhoneNo & Email
+        currentItem.set("PhoneNo", selectedItem.PhoneNo || "");
+        currentItem.set("Email",   selectedItem.Email   || "");
+
+        currentRow.find("td").each(function () {
+            $(this).find("input[name='PhoneNo']").val(selectedItem.PhoneNo || "");
+            $(this).find("input[name='Email']").val(selectedItem.Email   || "");
+        });
+    }
+
+    // ── Grid Data Collectors ───────────────────────────────────────────────────
+    function collectElectricalEngineers() {
+        var grid = $("#electricalEngineerGrid").data("kendoGrid");
+        if (!grid) return [];
+        grid.closeCell && grid.closeCell();
+
+        var items = [];
+        grid.dataSource.data().forEach(function (item) {
+            items.push({
+                Id:        item.Id || 0,
+                TicketId:  parseInt($("#TicketId").val()) || 0,
+                EngineerId: item.EngineerList ? (item.EngineerList.Id || 0) : 0,
+                PhoneNo:   item.PhoneNo  || "",
+                Email:     item.Email    || "",
+                StatusId:  item.StatusList ? (item.StatusList.Id || null) : null
+            });
+        });
+        return items;
+    }
+
+    function collectMechanicalEngineers() {
+        var grid = $("#mechanicalEngineerGrid").data("kendoGrid");
+        if (!grid) return [];
+        grid.closeCell && grid.closeCell();
+
+        var items = [];
+        grid.dataSource.data().forEach(function (item) {
+            items.push({
+                Id:        item.Id || 0,
+                TicketId:  parseInt($("#TicketId").val()) || 0,
+                EngineerId: item.EngineerList ? (item.EngineerList.Id || 0) : 0,
+                PhoneNo:   item.PhoneNo  || "",
+                Email:     item.Email    || "",
+                StatusId:  item.StatusList ? (item.StatusList.Id || null) : null
+            });
+        });
+        return items;
+    }
+
+    function collectChecklistItems() {
+        var grid = $("#checklistGrid").data("kendoGrid");
+        if (!grid) return [];
+        grid.closeCell && grid.closeCell();
+
+        var items = [];
+        grid.dataSource.data().forEach(function (item) {
+
+            // ── IsDone: checkbox ki actual DOM state bhi read karo (fallback) ──
+            var isDoneFromDS = item.IsDone; // dataSource value
+
+            // DOM se bhi verify karo — item.Id se checkbox dhundo
+            var $cb = $("#checklistGrid").find(
+                "input[type='checkbox'][onchange*='setIsDone'][onchange*='" + item.Id + "']"
+            );
+            var isDoneFromDOM = $cb.length ? $cb.prop("checked") : isDoneFromDS;
+
+            // Dono mein se jo bhi true ho
+            var finalIsDone = (isDoneFromDS == true  ||
+                               isDoneFromDS == "true" ||
+                               isDoneFromDS === 1     ||
+                               isDoneFromDOM === true);
+
+            var isMandatory = (item.IsMandatory == true  ||
+                               item.IsMandatory == "true" ||
+                               item.IsMandatory === 1);
+
+            items.push({
+                Id:          item.Id          || 0,
+                TicketId:    parseInt($("#TicketId").val()) || 0,
+                ChecklistId: item.ChecklistId || 0,
+                IsDone:      finalIsDone,
+                IsMandatory: isMandatory,
+                Remarks:     item.Remarks     || ""
+            });
+        });
+        return items;
+    }
+
+    // ── Mandatory Checklist Validation ─────────────────────────────────────────
+    function validateMandatoryChecklist() {
+        var statusCombo    = getCombo("#StatusId");
+        var selectedStatus = statusCombo ? statusCombo.value() : $("#StatusId").val();
+
+        // Sirf close hone pe validate karo
+        if (selectedStatus != "3") return true;
+
+        var grid = $("#checklistGrid").data("kendoGrid");
+        if (!grid) return true;
+
+        var failedItems = [];
+
+        grid.dataSource.data().forEach(function (item) {
+            var isMandatory = (item.IsMandatory == true  ||
+                               item.IsMandatory == "true" ||
+                               item.IsMandatory === 1);
+
+            // DOM se actual checkbox state lo — ye sabse reliable hai
+            var $cb = $("#checklistGrid").find(
+                "input[type='checkbox'][onchange*='setIsDone'][onchange*='" + item.Id + "']"
+            );
+            var isDone = $cb.length
+                ? $cb.prop("checked")                                   // DOM state
+                : (item.IsDone == true || item.IsDone == "true" || item.IsDone === 1); // fallback
+
+            if (isMandatory && !isDone) {
+                failedItems.push(item.ChecklistDescription || "Item");
+            }
+        });
+
+        if (failedItems.length > 0) {
+            showToast(
+                "Ticket cannot be closed! Mandatory items are still pending: " +
+                failedItems.join(", "),
+                "error"
+            );
+            return false;
+        }
+        return true;
+    }
+
+    // ── Document Ready ─────────────────────────────────────────────────────────
+    $(document).ready(function () {
+
+        // 1. Closed ticket ya Customer → full readonly
+        if (PAGE_IS_CLOSED || PAGE_IS_CUSTOMER) {
+            $("#AssignTicketForm")
+                .find("input, textarea, select")
+                .not("input[type='hidden']")
+                .prop("readonly", true).prop("disabled", true);
+            disableAllKendo("#AssignTicketForm");
+            $("#btnSaveTicket").hide();
+        }
+
+        // 2. Customer → hide internal fields
+        if (PAGE_IS_CUSTOMER) {
+            $(".customer-hide").hide();
+        }
+
+        // 3. Service Engineer → sirf Status, Remark aur Checklist IsDone editable
+@*         if (PAGE_IS_SERVICE_ENG && !PAGE_IS_CLOSED) {
+            $("#AssignTicketForm")
+                .find("input, textarea, select")
+                .not("#Remark, input[type='hidden'], input[type='file']")
+                .prop("readonly", true).prop("disabled", true);
+
+            $("#AssignTicketForm").find("[data-role]").each(function () {
+                var w  = kendo.widgetInstance($(this));
+                if (!w || typeof w.enable !== "function") return;
+                var id = $(this).attr("id");
+                w.enable(id === "StatusId");
+            });
+
+            $("#Remark").prop("readonly", false).prop("disabled", false);
+
+            // Checklist IsDone checkboxes enable rakho service engineer ke liye
+            $("#checklistGrid").on("dataBound", function () {
+                $(this).find("input[type='checkbox'][onchange*='setIsDone']")
+                    .prop("disabled", false);
+            });
+        } *@
+            if (PAGE_IS_SERVICE_ENG && !PAGE_IS_CLOSED) {
+
+        // Engineer grid ke andar ke inputs exclude karo readonly se
+        $("#AssignTicketForm")
+            .find("input, textarea, select")
+            .not("#StatusId, #Remark, input[type='hidden'], input[type='file']")
+            .not("#electricalEngineerGrid input, #electricalEngineerGrid select")
+            .not("#mechanicalEngineerGrid input, #mechanicalEngineerGrid select")
+            .prop("readonly", true)
+            .prop("disabled", true);
+
+        // Kendo widgets
+        $("#AssignTicketForm").find("[data-role]").each(function () {
+            var w  = kendo.widgetInstance($(this));
+            if (!w || typeof w.enable !== "function") return;
+            var id = $(this).attr("id");
+
+            // StatusId, engineer grids — enable rakho
+            if (id === "StatusId" ||
+                id === "electricalEngineerGrid" ||
+                id === "mechanicalEngineerGrid") {
+                w.enable(true);
+            } else {
+                w.enable(false);
+            }
+        });
+
+        $("#Remark").prop("readonly", false).prop("disabled", false);
+
+        // Checklist IsDone checkboxes enable rakho
+        $("#checklistGrid").on("dataBound", function () {
+            $(this).find("input[type='checkbox'][onchange*='setIsDone']")
+                .prop("disabled", false);
+        });
+    }
+
+
+        // 4. Remark initial state + live toggle
+        var statusCombo = getCombo("#StatusId");
+        toggleRemark();
+        if (statusCombo) statusCombo.bind("change", toggleRemark);
+
+        // 5. Kendo Validator
+        $("#AssignTicketForm").kendoValidator({
+            rules: {
+                comboboxrequired: function (input) {
+                    if (input.is("[name='ComplaintTypeId'],[name='ComplainReasonId']")) {
+                        var w = input.data("kendoComboBox");
+                        return w && w.value() !== "";
+                    }
+                    return true;
+                }
+            },
+            messages: {
+                comboboxrequired: "This field is required"
+            }
+        });
+    });
+
+    // ── Submit ─────────────────────────────────────────────────────────────────
+    function submitAssignTicketForm() {
+        var validator = $("#AssignTicketForm").data("kendoValidator");
+        if (!validator || !validator.validate()) return;
+
+        var isPM = ('@Model.ComplaintTypeName' === 'Preventive Maintenance');
+
+        // PM: mandatory checklist validate karo
+        if (isPM && !validateMandatoryChecklist()) return;
+
+        var $btn = $("#btnSaveTicket");
+        $btn.prop("disabled", true);
+        $btn.find(".btn-text").addClass("d-none");
+        $btn.find(".btn-loader").removeClass("d-none");
+
+        // PM: grid data hidden fields mein set karo
+        if (isPM) {
+            $("input[name='SupportiveElectricalListJson']")
+                .val(JSON.stringify(collectElectricalEngineers()));
+            $("input[name='SupportiveMechanicalListJson']")
+                .val(JSON.stringify(collectMechanicalEngineers()));
+            $("input[name='CheckListJson']")
+                .val(JSON.stringify(collectChecklistItems()));
+        }
+
+        // Disabled fields temporarily enable karo taaki FormData mein aayein
+        var $disabled = $("#AssignTicketForm")
+            .find(":input:disabled")
+            .prop("disabled", false);
+
+        var formData = new FormData(document.getElementById("AssignTicketForm"));
+        $disabled.prop("disabled", true);
+
+        $.ajax({
+            url: '@Url.Action("AssignTicket", "TicketDetails")',
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                assignTicketWindow.close();
+                $("#gridTicket").data("kendoGrid").dataSource.read();
+                if (response.success) {
+                    showToast(response.message, "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                    resetSubmitButton();
+                }
+            },
+            error: function () {
+                assignTicketWindow.close();
+                $("#gridTicket").data("kendoGrid").dataSource.read();
+                showToast("Server error occurred!", "error");
+                resetSubmitButton();
+            }
+        });
+    }
+
+    
+</script>

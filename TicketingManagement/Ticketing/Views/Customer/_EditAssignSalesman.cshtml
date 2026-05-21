@@ -1,0 +1,67 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.Customer.CustomerViewModel
+@{
+    var Id = Model.Id;
+}
+<div class="row my-2">
+    <div class="col-12 col-sm-12 col-md-12 mb-12 position-relative">
+        @Html.Hidden("SalesmanGridJson")
+        @(
+                Html.Kendo().Grid<TicketingModel.Customer.SalesmanAssignViewModel>
+                ()
+                .Name("Salesmangrid")
+                .Columns(columns =>
+                {
+                    columns.Bound(p => p.Id).Hidden();
+                    columns.Bound(p => p.SalesmanList).Title("Name").ClientTemplate("#=getSalesmanValue(SalesmanList)#").Width(100);
+                    columns.Bound(p => p.Email).Width("100px").Title("Email").Editable("function(){return false;}").HtmlAttributes(new { customEditable = "false" });
+                    columns.Bound(p => p.Mobile).Width("100px").Title("Phone No").Editable("function(){return false;}").HtmlAttributes(new { customEditable = "false" });
+                    columns.Command(command =>
+                    {
+                        command.Destroy().IconClass("<span class='k-icon k-i-delete'></span>").HtmlAttributes(new { style = "min-width: 0px;", onclick = "if (confirm('Are you sure you want to delete this record?')){return true;}else{event.stopPropagation(); event.preventDefault();};" });
+                    }).Width(50).Title("Action");
+                })
+                .ToolBar(toolbar =>
+                {
+                    toolbar.Create().Text("Add Salesman");
+                })
+                .Selectable()
+                .Height(200)
+                .Resizable(resize => resize.Columns(true))
+                .Editable(editable => editable.Mode(GridEditMode.InCell).DisplayDeleteConfirmation(false).CreateAt(GridInsertRowPosition.Bottom))
+                .Events(events => events.Edit("onSalesmanGridEdit"))
+                .Scrollable(s => s.Endless(true))
+                .DataSource(dataSource => dataSource
+                .Ajax()
+                .Read(read => read.Action("GetSalesManById", "User", new { Id = Id }))
+                .Model(model =>
+                {
+                    model.Id(p => p.Id);
+                    model.Field(p => p.SalesmanList).DefaultValue(new TicketingModel.Customer.SalesmanDropdownDto());
+
+                })
+                .Batch(false)
+
+                .ServerOperation(false)
+                )
+                )
+    </div>
+</div>
+
+
+<script>
+    function Delete(e)
+       {
+       var path = window.location.pathname.split('/');
+       var tenant = path[1];
+       var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+       var baseUrl = $(e.currentTarget).attr("url"); // "/Users/DeleteUser"
+       if (!baseUrl.startsWith("/" + tenant + "/")) {
+           baseUrl = "/" + tenant + baseUrl;
+       }
+       var finalUrl = baseUrl
+           + "?Id=" + encodeURIComponent(dataItem.Id)
+           + "&UserName=" + encodeURIComponent(dataItem.UserName);
+       window.location.href = finalUrl;
+       }
+</script>

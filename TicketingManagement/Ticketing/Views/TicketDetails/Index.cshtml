@@ -1,0 +1,487 @@
+﻿@model IEnumerable<TicketingModel.TicketDetails.TicketDetailsViewModel>
+@using Kendo.Mvc.UI
+@using Kendo.Mvc.Extensions
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Tickets";
+    var status = ViewBag.Status ?? "all";
+}
+
+<div id="toast-container"></div>
+<partial name="~/Views/TicketDetails/_ViewChatHistory.cshtml" />
+<div class="card">
+    <div class="card-header text-center p-2 border-bottom-0 d-flex justify-content-between">
+        <h4 class="mb-0">Ticket</h4>
+
+        @if (ViewBag.UserTypeName != "Service Engineer")
+        {
+            <button class="btn btn-sm btn-dark" onclick="onAddTicket()">
+                <i data-lucide="plus"></i>
+                Ticket
+            </button>
+        }
+    </div>
+
+    <div class="card-body p-1">
+        @(Html.Kendo().Grid<TicketingModel.TicketDetails.TicketDetailsViewModel>()
+                .Name("gridTicket")
+                .Columns(columns =>
+                {
+                    columns.Bound(p => p.Id).Hidden();
+                    columns.Command(command =>
+                    {
+                        if (ViewBag.UserTypeName == "Admin" || ViewBag.UserTypeName == "Service Engineer" || ViewBag.UserTypeName == "Customer")
+                        {
+                            command.Custom("Assign")
+                            .HtmlAttributes(new
+                            {
+                                title = "View Ticket Details",
+                                @class = "btn btn-sm btn-primary fa-solid fa-eye"
+                            })
+                            .Click("onAssignTicket");
+                        }
+
+                            if (User.FindFirstValue("Tenant") == "BBINDIA")  
+                            {  
+                             command.Custom("ViewHistory")
+                              .HtmlAttributes(new { title = "View History", @class = "btn btn-sm btn-light fa-solid fa-comment-dots ms-1" })
+                              .Click("onViewHistory");
+                            }  
+
+                            command.Custom("Documents")
+                            .HtmlAttributes(new
+                            {
+                                title = "View Documents",
+                                @class = "btn btn-sm btn-info fa-solid fa-file-lines ms-1"
+                            })
+                            .Click("onViewDocuments");
+                            })
+                    .Title("Actions")
+                    .Width(150)
+                    .HtmlAttributes(new { style = "text-align:center;" });
+
+
+
+                    columns.Bound(p => p.CreatedOn)
+                    .Title("Date")
+                    .Width(140)
+                    .Format("{0:dd/MM/yyyy}");
+
+                    columns.Bound(p => p.TicketNo)
+                    .Title("Ticket No")
+                    .Width(180);
+
+                    columns.Bound(p => p.CustomerName)
+                    .Title("Customer")
+                    .Width(160).Exportable(false);
+
+                    columns.Bound(p => p.MachineName)
+                    .Title(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine" : "Item")
+                    .Width(190);
+
+                    columns.Bound(p => p.ComplaintTypeName)
+                    .Title("Type")
+                    .Width(160);
+
+                    columns.Bound(p => p.ComplainReasonName)
+                    .Title("Breakdown Reason")
+                    .Width(160);
+
+                    columns.Bound(p => p.DepartmentName)
+                    .Title("Department")
+                    .Width(160);
+
+                    columns.Bound(p => p.StatusName)
+                    .Title("Status")
+                    .Width(120)
+                    .ClientTemplate(
+                    "# if (StatusName == 'Active') { #" +
+                    "<span class='badge bg-success'>#= StatusName #</span>" +
+                    "# } else if (StatusName == 'In Progress') { #" +
+                    "<span class='badge bg-primary'>#= StatusName #</span>" +
+                    "# } else if (StatusName == 'Pending') { #" +
+                    "<span class='badge bg-warning text-dark'>#= StatusName #</span>" +
+                    "# } else if (StatusName == 'Closed') { #" +
+                    "<span class='badge bg-danger'>#= StatusName #</span>" +
+                    "# } else if (StatusName == 'Unassigned') { #" +
+                    "<span class='badge bg-purple'>#= StatusName #</span>" +
+                    "# } else { #" +
+                    "<span class='badge bg-secondary'>#= StatusName #</span>" +
+                    "# } #"
+                    );
+
+                    columns.Bound(p => p.CreatedOnFormatted)
+                    .Title("Ticket Raised Date & Time")
+                    .Width(180)
+                    .Format("{0:dd/MM/yyyy HH:mm:ss}");
+
+                    columns.Bound(p => p.ClosedOn)
+                    .Title("Close Date & Time")
+                    .Width(180)
+                    .Format("{0:dd/MM/yyyy HH:mm:ss}");
+
+                    columns.Bound(p => p.CompletedAndPendingHoursFormatted)
+                    .Title("Completed / Pending Hours")
+                    .Width(120);
+
+                    columns.Bound(p => p.StandardTimeHrsFormatted)
+                    .Title("Standard Hours")
+                    .Width(120);
+
+                    columns.Bound(p => p.VariationFormatted)
+                    .Title("Variation")
+                    .Width(120);
+
+                    columns.Bound(p => p.AssignedToName)
+                    .Title("Assign To")
+                    .Width(120);
+
+@*                     columns.Bound(p => p.ClosedOn)
+                    .Title("Close Date")
+                    .Width(120)
+                    .Format("{0:dd/MM/yyyy}").Exportable(false); *@
+
+                    columns.Bound(p => p.CreatedByName)
+                    .Title("Created By")
+                    .Width(120);
+
+                    columns.Bound(p => p.CreatedByMobile)
+                    .Title("Mobile")
+                    .Width(120);
+
+                    columns.Bound(p => p.Description)
+                    .Title("Description")
+                    .Width(200)
+                    .ClientTemplate(
+                    "<i class='text-dark'>#= TruncateWords(Description, 8) #</i>"
+                    );
+
+                })
+                .ToolBar(tools =>
+                {
+                    tools.Excel().Text("Export to Excel");
+                    tools.Search();
+                })
+                .Excel(excel => excel
+                .AllPages(true)
+                .FileName("Ticket.xlsx")
+                )
+                .Pageable(pager => pager
+                .Refresh(true)
+                .ButtonCount(5)
+                .PageSizes(new int[] { 10, 20, 50 })
+                )
+                .Sortable()
+                .Scrollable()
+                .Filterable()
+                .HtmlAttributes(new { style = "height:calc(100vh - 10.5rem)" })
+                .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(10)
+                .Read(read => read.Action("GetTickets", "TicketDetails", new { status = ViewBag.status }))
+                )
+                )
+    </div>
+</div>
+
+<!-- Ticket Add/Edit Window -->
+<div id="TicketWindow"></div>
+
+<!-- Delete Confirmation Window -->
+<div id="confirmDeleteWindow"></div>
+
+<!-- Ticket Assign Window -->
+<div id="assignTicketWindow"></div>
+
+<!-- Ticket Documents Window -->
+<div id="ticketDocumentsWindow"></div>
+
+@section Scripts {
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js">
+        </script><script src="~/js/leaddropdown.js"></script>
+
+    <script>
+        function TruncateWords(text, wordLimit) {
+            debugger;
+            if (!text) return '';
+            var words = text.split(/\s+/); 
+            if (words.length <= wordLimit)
+                return text; 
+
+            var truncated = words.slice(0, wordLimit).join(" ");
+            return truncated + " ...";
+        }
+
+        var TicketWindow = $("#TicketWindow").kendoWindow({
+            width: "80%",
+            title: "Ticket",
+            visible: false,
+            modal: true,
+            resizable: false
+        }).data("kendoWindow");
+
+        function onAddTicket() {
+            openTicketPopup(0);
+        }
+
+        function onEditTicket(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            openTicketPopup(dataItem.Id);
+        }
+
+        function openTicketPopup(id) {
+            var title = id === 0 ? "Add New Ticket" : "Edit Ticket";
+            TicketWindow.title(title);
+
+            TicketWindow.refresh({
+                url: '@Url.Action("AddOrEdit", "TicketDetails")' + '?id=' + id,
+                type: "GET",
+                complete: function () {
+                    TicketWindow.center().open();
+                }
+            });
+        }
+
+
+        // Assign Ticket Partial Open Code
+        var assignTicketWindow = $("#assignTicketWindow").kendoWindow({
+            width: "90vw",
+            title: "Assign Ticket",
+            visible: false,
+            modal: true,
+            resizable: false
+        }).data("kendoWindow");
+
+        function openAssignTicketPopup(TicketNo) {
+            debugger;
+            assignTicketWindow.title("Ticket Details");
+            assignTicketWindow.refresh({
+                url: '@Url.Action("AssignTicket", "TicketDetails")' + '?TicketNo=' + TicketNo,
+                type: "GET",
+                complete: function () {
+                    assignTicketWindow.center().open();
+                }
+            });
+        }
+
+        function onAssignTicket(e) {
+            e.preventDefault();
+
+            var grid = $("#gridTicket").data("kendoGrid");
+            var tr = $(e.currentTarget).closest("tr");
+            var dataItem = grid.dataItem(tr);
+            openAssignTicketPopup(dataItem.TicketNo);
+        }
+    </script>
+
+    <script>
+        var deleteId = 0;
+
+        var confirmWindow = $("#confirmDeleteWindow").kendoWindow({
+            width: "400px",
+            title: "Confirm Delete",
+            modal: true,
+            visible: false,
+            resizable: false,
+            actions: ["Close"]
+        }).data("kendoWindow");
+
+        function onDeleteTicket(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            deleteId = dataItem.Id;
+
+            var content = `
+                <div class="text-center p-3">
+                    <i class="fa-solid fa-triangle-exclamation text-danger fa-3x mb-3"></i>
+                    <h5>Are you sure?</h5>
+                    <p class="text-muted">You want to delete this Ticket?</p>
+
+                    <div class="mt-4">
+                        <button class="btn btn-danger me-2" onclick="confirmDelete()">Delete</button>
+                        <button class="btn btn-secondary" onclick="confirmWindow.close()">Cancel</button>
+                    </div>
+                </div>
+            `;
+
+            confirmWindow.content(content);
+            confirmWindow.center().open();
+        }
+
+        function confirmDelete() {
+            $.ajax({
+                url: '@Url.Action("DeleteConfirmed", "TicketDetails")',
+                type: "POST",
+                data: { id: deleteId },
+                success: function (response) {
+                    if (response.success) {
+                        showToast(response.message, "success");
+                        $("#gridTicket").data("kendoGrid").dataSource.read();
+                    } else {
+                        showToast(response.message, "error");
+                    }
+                    confirmWindow.close();
+                },
+                error: function () {
+                    showToast("Error deleting Ticket!", "error");
+                    confirmWindow.close();
+                }
+            });
+        }
+
+        function showToast(message, type) {
+            var toast = $('<div class="toast-message ' + type + '">' + message + '</div>');
+            $("#toast-container").append(toast);
+            setTimeout(function () {
+                toast.fadeOut(600, function () { $(this).remove(); });
+            }, 3000);
+        }
+
+
+        function onCustomerChange(e) {
+            var combo = e.sender;              // Kendo ComboBox
+            var customerId = combo.value();    // Selected value
+
+            loadCustomerDetails(customerId);
+        }
+
+
+
+        function loadCustomerDetails(customerId) {
+            if (!customerId || customerId <= 0) {
+                $("#Email").val("");
+                $("#Mobile").val("");
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("GetCustomerDetailsById", "User")',
+                type: 'GET',
+                data: { customerId: customerId },
+                success: function (response) {
+                    console.log(response)
+                    if (response) {
+                        $("#Email").val(response.Email || "");
+                        $("#Mobile").val(response.PhoneNumber || "");
+                    }
+                },
+                error: function () {
+                    showToast("Failed to load customer details", "error");
+                }
+            });
+        }
+
+
+    </script>
+
+    <script>
+         var ticketDocumentsWindow = $("#ticketDocumentsWindow").kendoWindow({
+            width: "900px",
+            title: "Ticket Documents",
+            visible: false,
+            modal: true,
+            resizable: false
+        }).data("kendoWindow");
+
+
+        function onViewDocuments(e) {
+            e.preventDefault();
+
+            var grid = $("#gridTicket").data("kendoGrid");
+            var tr = $(e.currentTarget).closest("tr");
+            var dataItem = grid.dataItem(tr);
+
+            openTicketDocumentsPopup(dataItem.Id);
+        }
+
+
+        function openTicketDocumentsPopup(ticketId) {
+            ticketDocumentsWindow.title("Ticket Documents");
+
+            ticketDocumentsWindow.refresh({
+                url: '@Url.Action("TicketDocuments", "TicketDetails")' + '?ticketId=' + ticketId,
+                type: "GET",
+                complete: function () {
+                    ticketDocumentsWindow.center().open();
+                }
+            });
+        }
+
+        function resetSubmitButton() {
+            var $btn = $("#btnSaveTicket");
+            $btn.prop("disabled", false);
+            $btn.find(".btn-text").removeClass("d-none");
+            $btn.find(".btn-loader").addClass("d-none");
+        }
+
+        var currentTicketId = 0;
+
+        function onViewHistory(e) {
+            e.preventDefault();
+            var grid = $("#gridTicket").data("kendoGrid");
+            var dataItem = grid.dataItem($(e.currentTarget).closest("tr"));
+
+            currentTicketId = dataItem.Id;
+            $("#TicketNumberId").val(dataItem.Id);
+
+            var custGrid = $("#TicketLogGridCustomer").data("kendoGrid");
+            var intGrid = $("#TicketLogGridInternal").data("kendoGrid");
+            if (custGrid) custGrid.dataSource.read();
+            if (intGrid) intGrid.dataSource.read();
+
+            var modal = new bootstrap.Modal(document.getElementById('replyHistoryModal'));
+            modal.show();
+        }
+
+        // //added by vms
+          function onLeadEngineersChange() {
+                debugger
+
+                // Electrical Grid Reload
+                $("#electricalEngineerGrid")
+                    .data("kendoGrid")
+                    .dataSource.read();
+
+                // Mechanical Grid Reload
+                $("#mechanicalEngineerGrid")
+                    .data("kendoGrid")
+                    .dataSource.read();
+            }
+
+
+    </script>
+}
+
+<style>
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+
+    .toast-message.error {
+        background-color: #dc3545 !important;
+    }
+
+    .k-grid .btn i,
+    .k-grid .btn.fa-solid {
+        font-size: 14px;
+    }
+
+    .bg-purple {
+        background-color: #420aa7;
+        color: #fff;
+    }
+
+</style>

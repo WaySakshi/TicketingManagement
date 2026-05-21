@@ -1,0 +1,29 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.UserModel.SalesmanDropdownDto
+
+
+@* <script>
+    function getSalesmanData() {
+        return salesmanList || [];
+    }
+</script> *@
+
+@(Html.Kendo().MultiColumnComboBoxFor(m => m)
+    .DataTextField("Name")
+    .DataValueField("Id")
+    .Placeholder("Select Salesman")
+    .FilterFields(new string[] { "Name" })
+    .Filter("contains")
+    .MinLength(1)
+
+    .DataSource(source =>
+    {
+        source.Custom()
+           .Transport(transport => transport.Read("GetSalesmanUsers", "User")
+           );
+    })
+
+    .Virtual(v => v.ValueMapper("valueMapper"))
+    .Events(events => events.Change("onSalesmanChange").DataBound("onSalesmanDataBound"))
+
+)

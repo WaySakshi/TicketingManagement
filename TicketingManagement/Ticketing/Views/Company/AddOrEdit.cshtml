@@ -1,0 +1,176 @@
+﻿@model TicketingModel.Company.CompanyViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<form id="CompanyForm" method="post" enctype="multipart/form-data">
+
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <input type="hidden" name="LogoPath" value="@Model.LogoPath" />
+    }
+
+    <div class="row g-3">
+        <!-- Column 1 -->
+        <div class="col-md-4">
+            <!-- Company Code -->
+                        <div class="mb-3">
+                <label class="form-label">Company Code <span class="asterisk_input ps-2"></span></label>
+                <input type="text" class="form-control" name="CompanyCode"
+                       value="@Model.CompanyCode" required maxlength="50" placeholder="Please Enter company code" autocomplete="off"/>
+                <span asp-validation-for="CompanyCode" class="text-danger small"></span>
+            </div>
+
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" name="Email" value="@Model.Email" placeholder="Please Enter Email id" autocomplete="off" />
+            </div>
+
+            <!-- Mobile -->
+            <div class="mb-3">
+                <label class="form-label">Mobile</label>
+                <input type="text" class="form-control" name="Mobile" value="@Model.Mobile" placeholder="Please Enter Phone no" autocomplete="off"/>
+            </div>
+
+            <!-- GST Number -->
+            <div class="mb-3">
+                <label class="form-label">GST Number</label>
+                <input type="text" class="form-control" name="GSTNumber" value="@Model.GSTNumber" placeholder="Please Enter Gst Number" autocomplete="off"/>
+            </div>
+
+            <!-- Address Line 1 -->
+            <div class="mb-3">
+                <label class="form-label">Address Line 1</label>
+                <textarea class="form-control" name="AddressLine1" rows="2">@Model.AddressLine1</textarea>
+            </div>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="col-md-4">
+            <!-- Company Name -->
+             <div class="mb-3">
+                <label class="form-label">Company Name <span class="asterisk_input ps-2"></span></label>
+                <input type="text" class="form-control" name="CompanyName"
+                       value="@Model.CompanyName" required maxlength="200" placeholder="Please Enter company name" autocomplete="off"/>
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-3">
+                <label class="form-label">Phone</label>
+                <input type="text" class="form-control" name="Phone" value="@Model.Phone" placeholder="Please Enter Phone No." autocomplete="off"/>
+            </div>
+
+            <!-- PAN Number -->
+            <div class="mb-3">
+                <label class="form-label">PAN Number</label>
+                <input type="text" class="form-control" name="PANNumber" value="@Model.PANNumber" placeholder="Please Enter PAN Number" autocomplete="off"/>
+            </div>
+            <!-- Pincode -->
+            <div class="mb-3">
+                <label class="form-label">Pincode</label>
+                <input type="text" class="form-control" name="Pincode" value="@Model.Pincode" placeholder="Please Enter Pincode" autocomplete="off" />
+            </div>
+
+            <!-- Address Line 2 -->
+            <div class="mb-3">
+                <label class="form-label">Address Line 2</label>
+                <textarea class="form-control" name="AddressLine2" rows="2">@Model.AddressLine2</textarea>
+            </div>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="col-md-4">           
+             <!-- Country -->
+            <div class="mb-3">
+                <label class="form-label">Country</label>
+                <input type="text" class="form-control" name="Country" value="@Model.Country" placeholder="Please enter country" autocomplete="off"/>
+            </div>
+
+            <!-- State -->
+            <div class="mb-3">
+                <label class="form-label">State</label>
+                <input type="text" class="form-control" name="State" value="@Model.State" placeholder="Please Enter State"  autocomplete="off"/>
+            </div>
+
+            <!-- City -->
+            <div class="mb-3">
+                <label class="form-label">City</label>
+                <input type="text" class="form-control" name="City" value="@Model.City" placeholder="Please Enter City" autocomplete="off"/>
+            </div>
+
+           
+
+
+
+            <!-- Logo Upload -->
+            <div class="mb-3">
+                <label class="form-label">Company Logo</label>
+                <input type="file" class="form-control" name="LogoFile" accept="image/*" />
+
+                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                {
+                    <div class="mt-2">
+                        <small>Current logo:</small><br />
+                        <img src="@Model.LogoPath" alt="Current Company Logo"
+                             style="max-height:80px; border:1px solid #ddd; padding:5px;" />
+                    </div>
+                }
+            </div>
+
+            <!-- Is Active -->
+            <div class="form-check mt-3">
+                <br />
+                <br />
+                <br />
+                <input type="hidden" name="IsActive" value="false" />
+                <input type="checkbox" class="form-check-input" id="IsActive"
+                       name="IsActive" value="true" @(Model.IsActive ? "checked" : "") />
+                <label class="form-check-label" for="IsActive">Is Active</label>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="col-12 text-end mt-3">
+            <button type="button" class="btn btn-sm btn-primary" onclick="submitCompanyForm()">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save
+            </button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<script>
+    function submitCompanyForm() {
+        var form = document.getElementById("CompanyForm");
+
+
+        var formData = new FormData(form);
+
+        var isActive = $("#IsActive").is(":checked");
+        formData.set("IsActive", isActive);
+
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "Company")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                if (response.success) {
+                    CompanyWindow.close();
+                    $("#gridCompany").data("kendoGrid").dataSource.read();
+                    showToast("Saved successfully!", "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+            }
+        });
+    }
+</script>

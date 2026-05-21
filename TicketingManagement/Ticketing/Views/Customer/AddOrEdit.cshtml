@@ -1,0 +1,219 @@
+﻿@model TicketingModel.Customer.CustomerViewModel
+
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<form id="CustomerForm">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <div class="row">
+        <!-- Column 1 -->
+        <div class="col-md-3 mb-3">
+            <label for="CustomerName" class="form-label">
+                Customer Name <span class="asterisk_input ps-2"></span>
+            </label>
+            <input type="text"
+                   class="form-control"
+                   id="CustomerName"
+                   name="CustomerName"
+                   value="@Model.CustomerName"
+                   required
+                   maxlength="100" placeholder=" Please Enter customer name" />
+            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="col-md-3 mb-3">
+            <label for="Mobile" class="form-label">
+                Mobile Number <span class="asterisk_input ps-2"></span>
+            </label>
+            <input type="text"
+                   class="form-control"
+                   id="Mobile"
+                   name="Mobile"
+                   value="@Model.Mobile"
+                   required
+                   maxlength="10" placeholder="Enter Mobile no"/>
+            <span asp-validation-for="Mobile" class="text-danger small"></span>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="col-md-3 mb-3">
+            <label for="Email" class="form-label">
+                Email <span class="asterisk_input ps-2"></span>
+            </label>
+            <input type="email"
+                   class="form-control"
+                   id="Email"
+                   name="Email"
+                   value="@Model.Email"
+                   required
+                   maxlength="100" placeholder="Enter Email Id"/>
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <!-- Column 4 -->
+        <div class="col-md-3 mb-3">
+            <label for="Username" class="form-label">
+                Username <span class="asterisk_input ps-2"></span>
+            </label>
+            <input type="email"
+                   class="form-control"
+                   id="Email"
+                   name="Email"
+                   value="@Model.Username"
+                   required
+                   maxlength="100" />
+            <span asp-validation-for="Username" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-3 mb-3 password-toggle-wrapper position-relative">
+            <label for="Password" class="form-label">Password</label>
+            <span class="asterisk_input ps-2"></span>
+
+            <div class="input-group">
+                <input type="password"
+                       class="form-control password-input"
+                       id="Password"
+                       name="Password"
+                       value="@Model.Password"
+                       required />
+
+                <span class="input-group-text password-toggle" style="cursor:pointer">
+                    <i class="fa fa-eye-slash"></i>
+                </span>
+            </div>
+
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-3 mb-3 password-toggle-wrapper position-relative">
+            <label for="ConfirmPassword" class="form-label">Confirm Password</label>
+            <span class="asterisk_input ps-2"></span>
+
+            <div class="input-group">
+                <input type="password"
+                       class="form-control password-input"
+                       id="ConfirmPassword"
+                       name="ConfirmPassword"
+                       value="@Model.ConfirmPassword"
+                       required />
+
+                <span class="input-group-text password-toggle" style="cursor:pointer">
+                    <i class="fa fa-eye-slash"></i>
+                </span>
+            </div>
+
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+
+        <!-- Column 3 -->
+        
+        <div class="col-md-3 mb-3 d-flex align-items-end">
+            <div class="form-check">
+                <input type="hidden" name="IsActive" value="false" />
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="IsActive"
+                       name="IsActive"
+                       value="true"
+                       @(Model.IsActive ? "checked" : "") />
+                <label class="form-check-label" for="IsActive">
+                    Is Active
+                </label>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Id > 0)
+    {
+        <div>
+            <partial name="_EditAssignBranch" />
+        </div>
+        <div>
+            <partial name="_EditAssignSalesman" />
+        </div>
+        <div>
+            <partial name="_EditAssignServiceEngineer" />
+        </div>
+    }
+    else
+    {
+        <div>
+            <partial name="_AssignBranch" />
+        </div>
+        <div>
+            <partial name="_AssignSalesman" />
+        </div>
+        <div>
+            <partial name="_AssignServiceEngineer" />
+        </div>
+
+    }
+
+    <div class="text-end mt-3">
+        <button type="button"
+                class="btn btn-sm btn-primary"
+                onclick="submitCustomerForm()">
+            <i class="fa-solid fa-floppy-disk me-1"></i>Save
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <style>
+        .text-danger {
+            color: #dc3545 !important;
+            font-size: 0.875rem;
+        }
+    </style>
+}
+
+<script>
+     $(document).off("click", ".password-toggle")
+    .on("click", ".password-toggle", function () {
+
+        const wrapper = $(this).closest(".password-toggle-wrapper");
+        const input = wrapper.find(".password-input");
+        const icon = $(this).find("i");
+
+        if (input.attr("type") === "password") {
+            input.attr("type", "text");
+            icon.removeClass("fa-eye-slash").addClass("fa-eye");
+        } else {
+            input.attr("type", "password");
+            icon.removeClass("fa-eye").addClass("fa-eye-slash");
+        }
+    });
+
+</script>
+
+
+<style>
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+
+        .toast-message.error,
+        .toast-message.err {
+            background-color: #dc3545 !important;
+            color: #fff !important;
+        }
+</style>

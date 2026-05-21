@@ -1,0 +1,911 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Http
+@using TicketingModel.TicketDetails
+@model TicketingModel.TicketDetails.TicketDashboardStatsDto;
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var tenant = HttpContextAccessor.HttpContext?.Request.RouteValues["tenant"]?.ToString()?.ToLower() ?? "";
+}
+
+<main class="nxl-container">
+    <div class="nxl-content">
+        <div class="main-content">
+            <div class="row five-cols">
+
+                <!-- All Tickets -->
+                <div class="col-xl col-md-6 mb-4">
+                    <div class="card stretch stretch-full dashboard-card-blue"
+                         onclick="window.location='@Url.Action("Index", "TicketDetails", new { status = "all" })'"
+                         style="cursor:pointer;">
+                        <div class="card-body dashboard-card-body">
+                            <div class="fs-4 fw-bold text-white">
+                                <span class="counter">@Model.AllTickets</span>
+                            </div>
+                            <h3 class="fs-5 text-white">All Tickets</h3>
+                            <div class="mt-3 text-white">
+                                <small>Total Tickets</small>
+                                <div class="progress mt-2 ht-3">
+                                    <div class="progress-bar bg-white" style="width:100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active -->
+                <div class="col-xl col-md-6 mb-4">
+                    <div class="card stretch stretch-full dashboard-card-orange"
+                         onclick="window.location='@Url.Action("Index", "TicketDetails", new { status = "active" })'"
+                         style="cursor:pointer;">
+                        <div class="card-body dashboard-card-body">
+                            <div class="fs-4 fw-bold text-white">
+                                <span class="counter">@Model.ActiveTickets</span>
+                            </div>
+                            <h3 class="fs-5 text-white">Active Tickets</h3>
+                            <div class="mt-3 text-white">
+                                <small>@Model.ActivePercentage%</small>
+                                <div class="progress mt-2 ht-3">
+                                    <div class="progress-bar bg-white"
+                                         style="width:@Model.ActivePercentage%;background-color:#028602!important;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- In Progress -->
+                <div class="col-xl col-md-6 mb-4">
+                    <div class="card stretch stretch-full dashboard-card-green"
+                         onclick="window.location='@Url.Action("Index", "TicketDetails", new { status = "inprogress" })'"
+                         style="cursor:pointer;">
+                        <div class="card-body dashboard-card-body">
+                            <div class="fs-4 fw-bold text-white">
+                                <span class="counter">@Model.InProgressTickets</span>
+                            </div>
+                            <h3 class="fs-5 text-white">In Progress</h3>
+                            <div class="mt-3 text-white">
+                                <small>@Model.InProgressPercentage%</small>
+                                <div class="progress mt-2 ht-3">
+                                    <div class="progress-bar bg-white"
+                                         style="width:@Model.InProgressPercentage%; background-color:#0057c6!important"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unassigned -->
+                <div class="col-xl col-md-6 mb-4">
+                    <div class="card stretch stretch-full dashboard-card-purple"
+                         onclick="window.location='@Url.Action("Index", "TicketDetails", new { status = "unassigned" })'"
+                         style="cursor:pointer;">
+                        <div class="card-body dashboard-card-body">
+                            <div class="fs-4 fw-bold text-white">
+                                <span class="counter">@Model.UnassignedTickets</span>
+                            </div>
+                            <h3 class="fs-5 text-white">Unassigned</h3>
+                            <div class="mt-3 text-white">
+                                <small>@Model.UnassignedPercentage%</small>
+                                <div class="progress mt-2 ht-3">
+                                    <div class="progress-bar bg-white"
+                                         style="width:@Model.UnassignedPercentage%; background-color:#8e44ad!important;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Closed -->
+                <div class="col-xl col-md-6 mb-4">
+                    <div class="card stretch stretch-full dashboard-card-red"
+                         onclick="window.location='@Url.Action("Index", "TicketDetails", new { status = "closed" })'"
+                         style="cursor:pointer;">
+                        <div class="card-body dashboard-card-body">
+                            <div class="fs-4 fw-bold text-white">
+                                <span class="counter">@Model.ClosedTickets</span>
+                            </div>
+                            <h3 class="fs-5 text-white">Closed</h3>
+                            <div class="mt-3 text-white">
+                                <small>@Model.ClosedPercentage%</small>
+                                <div class="progress mt-2 ht-3">
+                                    <div class="progress-bar bg-white"
+                                         style="width:@Model.ClosedPercentage%; background-color:rgb(158 158 158)!important;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<div class="row">
+    <!-- STATUS BAR CHART -->
+    <div class="col-md-6" style="border-radius:15px;">
+        <div class="chart-card">
+            <h5 style="margin-bottom:16px;font-weight:600;">Status</h5>
+            <div style="display:flex;gap:30px;margin-bottom:20px;">
+                <div>
+                    <div style="font-size:13px;color:#666;">Active Tickets</div>
+                    <div style="font-size:22px;font-weight:700;color:#6366F1;">@Model.ActiveTickets</div>
+                    <div style="font-size:12px;color:#999;">New tickets</div>
+                </div>
+                <div>
+                    <div style="font-size:13px;color:#666;">In Progress</div>
+                    <div style="font-size:22px;font-weight:700;color:#0EA5E9;">@Model.InProgressTickets</div>
+                    <div style="font-size:12px;color:#999;">Being worked</div>
+                </div>
+                <div>
+                    <div style="font-size:13px;color:#666;">Closed</div>
+                    <div style="font-size:22px;font-weight:700;color:#22C55E;">@Model.ClosedTickets</div>
+                    <div style="font-size:12px;color:#999;">Resolved tickets</div>
+                </div>
+            </div>
+            <canvas id="workStatsChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- TICKET STATUS LINE CHART -->
+    <div class="col-md-6">
+        <div class="chart-card" style="height:400px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h5>Tickets Status</h5>
+                <div class="date-filter">
+                    <div class="date-box">
+                        <input type="date" id="fromDate">
+                    </div>
+                    <span class="date-separator">→</span>
+                    <div class="date-box">
+                        <input type="date" id="toDate">
+                    </div>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="ticketStatusLine" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row">
+
+    <div class="col-md-4 mt-4">
+        <div class="chart-card" style="height:300px;">
+            <div class="card-body donut-card">
+                <canvas id="forceDonut" style="height: 256px !important;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mt-4">
+        <div class="chart-card">
+            <div class="chart-title">Tickets by Age (Days)</div>
+            <div style="position:relative; height:227px;">
+                <canvas id="ticketAgeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mt-4">
+        <div class="chart-card">
+            <h6 class="chart-title">Report OF Ticket Priority</h6>
+            <div class="chart-wrapper" style="height: 231px !important;">
+                <canvas id="priorityBar"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@if (tenant == "kapoor" || tenant == "demoway")
+{
+    <div class="row mt-4">
+
+        <!-- Type Wise Grid -->
+        <div class="col-md-6 mb-4">
+            <div class="chart-card rtable">
+                <div class="d-flex align-items-center mb-3">
+                    <h5 class="chart-title mb-0">Pending Tickets By Type</h5>
+                </div>
+                @(Html.Kendo().Grid<PendingTicketByTypeDto>()
+                            .Name("gridPendingByType")
+                            .Columns(c =>
+                            {
+                                c.Bound(p => p.ComplainType).Title("Complain Type");
+                                c.Bound(p => p.NoOfTickets).Title("No Of Tickets");
+                                c.Bound(p => p.AvgPendingHours).Title("Avg Pending Hours");
+                            })
+                            .Scrollable(s => s.Height(220))
+                            .Events(e => e.DataBound("onPendingTypeBound"))
+                            .DataSource(ds => ds.Ajax()
+                            .Read(r => r.Action("GetPendingTicketsByType", "Home"))
+                            )
+                            )
+            </div>
+        </div>
+
+        <!-- Pending Type Popup -->
+        <div class="modal fade" id="pendingTypePopup" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content" style="border-radius:16px; overflow:hidden;">
+
+                    <!-- Header -->
+                    <div class="modal-header"
+                         style="background: linear-gradient(135deg, #5a2d82, #6f42c1); color:white;">
+                        <h5 class="modal-title" id="popupTitle"></h5>
+                        <button type="button" class="btn-close btn-close-white"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <!-- Body — partial load hoga yahan -->
+                    <div class="modal-body p-3" id="popupBody">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Top 5 Breakdowns — Date filter inline -->
+        <div class="col-md-6 mb-4">
+            <div class="chart-card rtable">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="chart-title mb-0">Top 5 Breakdowns</h5>
+                    <div class="date-filter">
+                        <div class="date-box">
+                            <input type="date" id="bdFromDate"
+                                   value="@(DateTime.Today.AddDays(-7).ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <span class="date-separator">→</span>
+                        <div class="date-box">
+                            <input type="date" id="bdToDate"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <button class="kendo-go-btn" onclick="refreshBreakdowns()">Go</button>
+                    </div>
+                </div>
+                @(Html.Kendo().Grid<Top5BreakdownDto>()
+                            .Name("gridBreakdown")
+                            .Columns(c =>
+                            {
+                                c.Bound(p => p.Department).Title("Department");
+                                c.Bound(p => p.BreakdownDescription).Title("Breakdown Description");
+                                c.Bound(p => p.NoOfOccurrence).Title("No Of Occurrence");
+                            })
+                            .Scrollable(s => s.Height(220))
+                            .DataSource(ds => ds.Ajax()
+                            .Read(r => r.Action("GetBreakdowns", "Home"))
+                            )
+                            )
+            </div>
+        </div>
+
+        <!-- Machine Wise Downtime — Date filter inline -->
+        <div class="col-md-6 mb-4">
+            <div class="chart-card rtable">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="chart-title mb-0">Machine Wise Downtime</h5>
+                    <div class="date-filter">
+                        <div class="date-box">
+                            <input type="date" id="dtFromDate"
+                                   value="@(DateTime.Today.AddDays(-7).ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <span class="date-separator">→</span>
+                        <div class="date-box">
+                            <input type="date" id="dtToDate"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <button class="kendo-go-btn" onclick="refreshDowntime()">Go</button>
+                    </div>
+                </div>
+                @(Html.Kendo().Grid<MachineDowntimeDto>()
+                            .Name("gridMachine")
+                            .Columns(c =>
+                            {
+                                c.Bound(p => p.MachineName).Title("Machine Name");
+                                c.Bound(p => p.Department).Title("Department");
+                                c.Bound(p => p.DowntimeInHours).Title("Downtime In Hours");
+                            })
+                            .Scrollable(s => s.Height(220))
+                            .DataSource(ds => ds.Ajax()
+                            .Read(r => r.Action("GetMachineDowntime", "Home"))
+                            )
+                            )
+            </div>
+        </div>
+
+        <!-- Equipment Availability — Date filter inline -->
+        @* <div class="col-md-6 mb-4">
+            <div class="chart-card rtable">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="chart-title mb-0">Overall Equipment Availability</h5>
+                    <div class="date-filter">
+                        <div class="date-box">
+                            <input type="date" id="oeaFromDate"
+                                   value="@(DateTime.Today.AddDays(-7).ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <span class="date-separator">→</span>
+                        <div class="date-box">
+                            <input type="date" id="oeaToDate"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <button class="kendo-go-btn" onclick="refreshEquipment()">Go</button>
+                    </div>
+                </div>
+                @(Html.Kendo().Grid<EquipmentAvailabilityDto>()
+                            .Name("gridEquipment")
+                            .Columns(c =>
+                            {
+                                c.Bound(p => p.Department).Title("Department");
+                                c.Bound(p => p.NoOfMachines).Title("No Of Machines");
+                                c.Bound(p => p.TotalHours).Title("Total Hours");
+                                c.Bound(p => p.AvailableHours).Title("Available Hours");
+                                c.Bound(p => p.Percentage).Title("%");
+                            })
+                            .Scrollable(s => s.Height(220))
+                            .DataSource(ds => ds.Ajax()
+                            .Read(r => r.Action("GetEquipmentAvailability", "Home"))
+                            )
+                            )
+        </div>
+    </div> *@
+
+    </div>
+}
+
+
+@* ===================== ALL SCRIPTS INSIDE @section Scripts ===================== *@
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    @* ---- 1. workStatsChart (Status Bar Chart) ---- *@
+    <script>
+        $(document).ready(function () {
+            var dailyData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailyStatus));
+
+            const dailyLabels  = dailyData.map(x => x.Date);
+            const dailyActive  = dailyData.map(x => x.Active);
+            const dailyProgress = dailyData.map(x => x.InProgress);
+            const dailyClosed  = dailyData.map(x => x.Closed);
+
+            new Chart(document.getElementById('workStatsChart'), {
+                data: {
+                    labels: dailyLabels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Active Tickets',
+                            data: dailyActive,
+                            backgroundColor: '#6366F1'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'In Progress',
+                            data: dailyProgress,
+                            backgroundColor: '#0EA5E9'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Closed',
+                            data: dailyClosed,
+                            backgroundColor: '#22C55E'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        });
+    </script>
+
+    @* ---- 2. Ticket Status Line Chart (with date filter) ---- *@
+    <script>
+        let ticketChart;
+        const tenantName = "@ViewBag.Tenant";
+
+        function loadTicketChart(fromDate, toDate) {
+            $.ajax({
+                url: '/' + tenantName + '/Home/GetTicketStatus',
+                type: 'GET',
+                data: { fromDate: fromDate, toDate: toDate },
+                success: function (data) {
+                    const labels   = data.map(x => x.Date);
+                    const active   = data.map(x => x.Active);
+                    const progress = data.map(x => x.InProgress);
+                    const closed   = data.map(x => x.Closed);
+
+                    if (ticketChart) { ticketChart.destroy(); }
+
+                    ticketChart = new Chart(document.getElementById("ticketStatusLine"), {
+                        type: "line",
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: "Active Tickets",
+                                    data: active,
+                                    borderColor: "#4CAF50",
+                                    backgroundColor: "rgba(76,175,80,0.2)",
+                                    tension: 0.4,
+                                    fill: true
+                                },
+                                {
+                                    label: "In Progress",
+                                    data: progress,
+                                    borderColor: "#1E88E5",
+                                    backgroundColor: "rgba(30,136,229,0.2)",
+                                    tension: 0.4,
+                                    fill: true
+                                },
+                                {
+                                    label: "Closed",
+                                    data: closed,
+                                    borderColor: "#7A7A7A",
+                                    backgroundColor: "rgba(122,122,122,0.2)",
+                                    tension: 0.4,
+                                    fill: true
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: "top" } },
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                },
+                error: function (xhr, status, error) {
+                    console.error("Ticket Status Line API ERROR:", error);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            const today = new Date();
+            const past  = new Date();
+            past.setDate(today.getDate() - 14);
+
+            const fromInput = $("#fromDate");
+            const toInput   = $("#toDate");
+
+            fromInput.val(past.toISOString().split("T")[0]);
+            toInput.val(today.toISOString().split("T")[0]);
+
+            loadTicketChart(fromInput.val(), toInput.val());
+
+            fromInput.on("change", function () { loadTicketChart(fromInput.val(), toInput.val()); });
+            toInput.on("change",   function () { loadTicketChart(fromInput.val(), toInput.val()); });
+        });
+    </script>
+
+    @* ---- 3. Force Donut (Admin/Customer/Salesman/Engineer) ---- *@
+    <script>
+        $(document).ready(function () {
+            new Chart(document.getElementById("forceDonut"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Admin", "Customer", "Salesman", "Engineer"],
+                    datasets: [{
+                        data: [@Model.AdminTickets, @Model.CustomerTickets, @Model.SalesManTickets, @Model.ServiceEngineerTickets],
+                        backgroundColor: ["#0d6efd", "#6f42c1", "#fd7e14", "#198754"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "70%",
+                    plugins: { legend: { position: "bottom" } }
+                }
+            });
+        });
+    </script>
+
+    @* ---- 4. Ticket Age Bar Chart ---- *@
+    <script>
+        $(document).ready(function () {
+            var ageData = @Html.Raw(Json.Serialize(Model.TicketAge));
+
+            const ageLabels = ageData.map(x => x.Label);
+            const ageCounts = ageData.map(x => x.Count);
+
+            new Chart(document.getElementById('ticketAgeChart'), {
+                type: 'bar',
+                data: {
+                    labels: ageLabels,
+                    datasets: [{
+                        label: 'Tickets',
+                        data: ageCounts,
+                        backgroundColor: ['#38BDF8', '#22C55E', '#F97316'],
+                        borderRadius: 6,
+                        barThickness: 70
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 2,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Number of Tickets' } },
+                        x: { title: { display: true, text: 'Ticket Age (Days)' } }
+                    }
+                }
+            });
+        });
+    </script>
+
+    @* ---- 5. Priority Bar Chart ---- *@
+    <script>
+        $(document).ready(function () {
+            var priorityData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PriorityData));
+
+            const priorityLabels = priorityData.map(x => x.Priority);
+            const priorityCounts = priorityData.map(x => x.Count);
+
+            new Chart(document.getElementById("priorityBar"), {
+                type: "bar",
+                data: {
+                    labels: priorityLabels,
+                    datasets: [{
+                        label: "Tickets",
+                        data: priorityCounts,
+                        backgroundColor: ["#fd7e14", "#ffc107", "#198754"],
+                        borderRadius: 6,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 10 } } }
+                }
+            });
+        });
+    </script>
+
+    @* ---- 6. Counter Animation + Progress Bar ---- *@
+    <script>
+        $(document).ready(function () {
+
+            // Counter Animation
+            $('.counter').each(function () {
+                let $this  = $(this);
+                let target = parseInt($this.text(), 10);
+                $this.text('0');
+                $({ countNum: 0 }).animate(
+                    { countNum: target },
+                    {
+                        duration: 1200,
+                        easing: 'swing',
+                        step: function () { $this.text(Math.floor(this.countNum)); },
+                        complete: function () { $this.text(this.countNum); }
+                    }
+                );
+            });
+
+            // Progress Bar Animation
+            $('.progress-bar').each(function () {
+                let $bar       = $(this);
+                let finalWidth = $bar.css('width');
+                $bar.css('width', '0%');
+                setTimeout(function () {
+                    $bar.css({ width: finalWidth, transition: 'width 1s ease' });
+                }, 300);
+            });
+
+            // Card Actions
+            $(document).on('click', '[data-bs-toggle="remove"]', function (e) {
+                e.preventDefault();
+                $(this).closest('.card').remove();
+            });
+
+            $(document).on('click', '[data-bs-toggle="expand"]', function (e) {
+                e.preventDefault();
+                $(this).closest('.card').toggleClass('position-fixed top-0 start-0 w-100 h-100 z-3');
+            });
+        });
+    </script>
+
+    <script>
+
+        function onPendingTypeBound() {
+            var grid = $("#gridPendingByType").data("kendoGrid");
+
+            grid.tbody.find("tr").on("click", function () {
+                var dataItem  = grid.dataItem($(this));
+                var complainType = dataItem.ComplainType;
+                var noOfTickets  = dataItem.NoOfTickets;
+
+                // Popup open karo — loading state
+                $("#popupTitle").text(complainType + " — " + noOfTickets + " Pending Tickets");
+                $("#popupBody").html('<div class="text-center py-4"><i class="spinner-border text-primary"></i></div>');
+                $("#pendingTypePopup").modal("show");
+
+                // Partial load
+                $.ajax({
+                    url: '/' + tenantName + '/Home/GetPendingDepartmentsByType',
+                    type: 'GET',
+                    data: { complainType: complainType },
+                    success: function (html) {
+                        $("#popupBody").html(html);
+
+                        // Kendo grid re-init (partial mein hai)
+                        kendo.init($("#popupBody"));
+                    },
+                    error: function () {
+                        $("#popupBody").html('<p class="text-danger">Error loading data.</p>');
+                    }
+                });
+            });
+        }
+
+        function refreshBreakdowns() {
+            var grid = $("#gridBreakdown").data("kendoGrid");
+            grid.dataSource.transport.options.read.data = {
+                fromDate: $("#bdFromDate").val(),
+                toDate:   $("#bdToDate").val()
+            };
+            grid.dataSource.read();
+        }
+
+        function refreshDowntime() {
+            var grid = $("#gridMachine").data("kendoGrid");
+            grid.dataSource.transport.options.read.data = {
+                fromDate: $("#dtFromDate").val(),
+                toDate:   $("#dtToDate").val()
+            };
+            grid.dataSource.read();
+        }
+
+        function refreshEquipment() {
+            var grid = $("#gridEquipment").data("kendoGrid");
+            grid.dataSource.transport.options.read.data = {
+                fromDate: $("#oeaFromDate").val(),
+                toDate:   $("#oeaToDate").val()
+            };
+            grid.dataSource.read();
+        }
+    </script>
+
+}
+
+
+<!-- Styles -->
+<style>
+    .dashboard-card-blue {
+        background: linear-gradient(135deg, #5a2d82, #6f42c1, #9b6de5);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.4s ease-in-out;
+    }
+
+        .dashboard-card-blue:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(13,71,161,0.3);
+        }
+
+    .dashboard-card-orange {
+        background: linear-gradient(135deg, #2e7d32, #4caf50, #81c784);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.4s ease-in-out;
+    }
+
+        .dashboard-card-orange:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(255,111,0,0.3);
+        }
+
+    .dashboard-card-green {
+        background: linear-gradient(135deg, #0d47a1, #1976d2, #42a5f5);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.4s ease-in-out;
+    }
+
+        .dashboard-card-green:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(46,125,50,0.3);
+        }
+
+    .dashboard-card-red {
+        background: linear-gradient(135deg, #9e9e9e, #757575, #616161);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.4s ease-in-out;
+    }
+
+        .dashboard-card-red:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(183,28,28,0.3);
+        }
+
+    .dashboard-card-purple {
+        background: linear-gradient(135deg, #6a1b9a, #8e24aa, #ba68c8);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.4s ease-in-out;
+    }
+
+        .dashboard-card-purple:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(106,27,154,0.3);
+        }
+
+    @@media (min-width: 1200px) {
+        .five-cols > .col-xl {
+            flex: 0 0 20%;
+            max-width: 20%;
+        }
+
+        .fs-4 {
+            font-size: 2.7rem !important;
+        }
+    }
+
+    .dashboard-card-body {
+        min-height: 200px;
+    }
+
+    .chart-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 280px;
+    }
+
+    .date-filter {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        padding: 8px 12px;
+        border-radius: 12px;
+        box-shadow: inset 0 0 0 1px #e5e7eb;
+    }
+
+    .date-box {
+        display: flex;
+        flex-direction: column;
+        font-size: 11px;
+        color: #6b7280;
+    }
+
+        .date-box label {
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .date-box input {
+            border: none;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+            box-shadow: 0 0 0 1px #e5e7eb;
+            cursor: pointer;
+        }
+
+            .date-box input:focus {
+                box-shadow: 0 0 0 2px #6366f1;
+            }
+
+    .date-separator {
+        font-size: 16px;
+        color: #9ca3af;
+        margin-top: 14px;
+    }
+
+    .chart-title {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 12px;
+        color: #333;
+    }
+
+    .k-grid-content {
+        height: auto !important;
+        overflow-y: auto !important;
+    }
+
+    /* Kendo Grid — chart-card ke andar fit ho */
+    .chart-card .k-grid {
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .chart-card .k-grid-header {
+        background: linear-gradient(135deg, #5a2d82, #6f42c1);
+        border: none;
+    }
+
+        .chart-card .k-grid-header th.k-header {
+            color: #ffffff !important;
+            font-weight: 600;
+            font-size: 13px;
+            border-color: rgba(255,255,255,0.2) !important;
+            background: transparent !important;
+        }
+
+        .chart-card .k-grid-header .k-i-sort-asc-sm,
+        .chart-card .k-grid-header .k-i-sort-desc-sm {
+            color: #ffffff !important;
+        }
+
+    .chart-card .k-grid tbody tr:nth-child(even) {
+        background-color: #faf5ff;
+    }
+
+    .chart-card .k-grid tbody tr:hover {
+        background-color: #ede9fe !important;
+        cursor: pointer;
+    }
+
+    .chart-card .k-grid td {
+        font-size: 13px;
+        color: #374151;
+        border-color: #f3f4f6 !important;
+    }
+
+    .chart-card .k-grid-pager {
+        background: #f8fafc;
+        border-top: 1px solid #e5e7eb;
+        font-size: 12px;
+    }
+
+    /* Go Button */
+    .kendo-go-btn {
+        background: linear-gradient(135deg, #5a2d82, #6f42c1);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+    }
+
+        .kendo-go-btn:hover {
+            opacity: 0.85;
+        }
+
+    /* Override jo pehle se tha */
+    .k-grid-content {
+        height: auto !important;
+        overflow-y: auto !important;
+    }
+
+    .rtable {
+        height: 325px !important;
+    }
+</style>

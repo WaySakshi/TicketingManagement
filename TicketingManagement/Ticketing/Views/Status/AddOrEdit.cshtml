@@ -1,0 +1,168 @@
+@model TicketingModel.Status.StatusViewModel
+
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<form id="StatusForm">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <!-- ROW 1 : Status Name -->
+    <div class="row">
+        <div class="col-12 mb-3">
+            <label asp-for="Name" class="form-label">
+                Status Name<span class="asterisk_input ps-2"></span>
+            </label>
+            <input type="text"
+                   class="form-control"
+                   asp-for="Name"
+                   required />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <!-- ROW 2 : Company + Branch -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CompanyId" class="form-label">Company</label>
+            @(
+                        Html.Kendo().ComboBoxFor(m => m.CompanyId)
+                        .DataTextField("CompanyName")
+                        .DataValueField("Id")
+                        .Placeholder("--select--")
+                        .Filter(FilterType.Contains)
+                        .AutoBind(true)
+                        //.HtmlAttributes(new { required = "required" })
+                        .DataSource(source =>
+                        {
+                            source.Ajax()
+                            .Read(read => read.Action("GetCompanyDropdown", "Company"));
+                        })
+                        )
+            <span asp-validation-for="CompanyId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="BranchId" class="form-label">Branch</label>
+            @(
+                        Html.Kendo().ComboBoxFor(m => m.BranchId)
+                        .DataTextField("Name")
+                        .DataValueField("Id")
+                        .Placeholder("--select--")
+                        .Filter(FilterType.Contains)
+                        .AutoBind(true)
+                        //.HtmlAttributes(new { required = "required" })
+                        .DataSource(source =>
+                        {
+                            source.Ajax()
+                            .Read(read => read.Action("GetBranchsdropdown", "Branch"));
+                        })
+                        )
+            <span asp-validation-for="BranchId" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <!-- ROW 3 : Is Active -->
+    <div class="row">
+        <div class="col-12 mb-3 ms-3 form-check">
+            <input type="hidden" name="IsActive" value="false" />
+            <input type="checkbox"
+                   class="form-check-input"
+                   id="IsActive"
+                   name="IsActive"
+                   value="true"
+                   @(Model.IsActive ? "checked" : "") />
+            <label class="form-check-label" for="IsActive">Is Active</label>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <div class="text-end mt-3">
+        <button type="button"
+                class="btn btn-sm btn-primary"
+                onclick="submitStatusForm()">
+            <i class="fa-solid fa-floppy-disk me-1"></i>Save
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .text-danger {
+            color: #dc3545 !important;
+            font-size: 0.875rem;
+        }
+    </style>
+}
+
+<script>
+    $(document).ready(function () {
+        $("#StatusForm").kendoValidator({
+            rules: {
+                comboboxrequired: function (input) {
+                    if (input.is("[name='CompanyId'], [name='BranchId']")) {
+                        var widget = input.data("kendoComboBox");
+                        return widget && widget.value() !== "";
+                    }
+                    return true;
+                }
+            },
+            messages: {
+                comboboxrequired: "This field is required"
+            }
+        });
+    });
+
+    function submitStatusForm() {
+
+        var validator = $("#StatusForm").data("kendoValidator");
+        if (!validator.validate()) return;
+
+        var formData = $("#StatusForm").serializeArray();
+
+        var isActive = $("#IsActive").is(":checked");
+        formData = formData.filter(f => f.name !== "IsActive");
+        formData.push({ name: "IsActive", value: isActive });
+
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "Status")',
+            type: 'POST',
+            data: $.param(formData),
+            success: function (response) {
+                if (response.success) {
+                    StatusWindow.close();
+                    $("#gridStatus").data("kendoGrid").dataSource.read();
+                    showToast("Saved successfully!", "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+            }
+        });
+    }
+</script>
+
+<style>
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+
+        .toast-message.error {
+            background-color: #dc3545 !important;
+            color: #fff !important;
+        }
+</style>

@@ -1,0 +1,74 @@
+﻿/* ============================= */
+/* KENDO GRID TOOLBAR BUTTONS    */
+/* ============================= */
+
+/* Excel Button (Kendo default) */
+.k-grid-excel {
+    background-color: #6f42c1 !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+    .k-grid-excel:hover {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+
+/* Custom Toolbar Button (Bulk Upload) */
+.k-toolbar .k-button.toolbar-purple-btn {
+    background-color: #6f42c1 !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+    /* Hover for Custom Button */
+    .k-toolbar .k-button.toolbar-purple-btn:hover {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+
+
+/* ============================= */
+/* OPTIONAL: IF YOU USE k-grid-upload */
+/* ============================= */
+
+.k-grid-upload {
+    background-color: #6f42c1 !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+    .k-grid-upload:hover {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+
+
+/* ============================= */
+/* TOAST MESSAGE STYLES          */
+/* ============================= */
+
+.toast-message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: #002d62;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    z-index: 9999;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    font-weight: 500;
+}
+
+    /* Error Toast */
+    .toast-message.error {
+        background-color: #dc3545 !important;
+        color: #fff !important;
+    }
+
+    /* Success Toast */
+    .toast-message.success {
+        background-color: #28a745 !important;
+        color: #fff !important;
+    }

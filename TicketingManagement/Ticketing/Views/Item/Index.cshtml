@@ -1,0 +1,305 @@
+﻿@model IEnumerable<TicketingModel.Item.ItemViewModel>
+@using Kendo.Mvc.UI
+@using Kendo.Mvc.Extensions
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Machine";
+}
+
+<div id="toast-container"></div>
+
+<div class="card">
+    <div class="card-header text-center p-2 border-bottom-0 d-flex justify-content-between">
+        <h4 class="mb-0">@(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine" : "Item")</h4>
+        <button class="btn btn-sm btn-dark" onclick="onAddItem()">
+            <i data-lucide="plus"></i> @(User.FindFirstValue("Tenant") == "Kapoor" ? "Add Machine" : "Add Item")
+        </button>
+    </div>
+    <div class="card-body p-1">
+        @(Html.Kendo().Grid<TicketingModel.Item.ItemViewModel>()
+                .Name("gridItem")
+                .Columns(columns =>
+                {
+                    columns.Bound(p => p.Id).Hidden();
+                    columns.Bound(p => p.Name).Title(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine Name" : "Item Name").Width(330);
+                    columns.Bound(p => p.Code).Width("100px");
+                    columns.Bound(p => p.BarCode).Width("100px").Title("Bar Code");
+                    columns.Bound(p => p.DepartmentName).Width("100px").Title("Department Name");
+@*                  columns.Bound(p => p.CategoryName).Width("100px").Title("Category");
+                    columns.Bound(p => p.SubCategoryName).Width("150px").Title("SubCategory");
+                    columns.Bound(c => c.BrandName).Width("100px").Title("Brand");
+                    columns.Bound(c => c.ColorName).Width("80px").Title("Color");
+                    columns.Bound(c => c.SizeName).Width("100px").Title("Size");
+                    columns.Bound(c => c.QualityName).Width("100px").Title("Quality").HtmlAttributes(new { style = "text-align: right;" });
+                    columns.Bound(p => p.Mrp).Width("80px").HtmlAttributes(new { style = "text-align: right;" });
+                    columns.Bound(p => p.Costprice).Width("120px").HtmlAttributes(new { style = "text-align: right;" });
+                    columns.Bound(p => p.Sellprice).Width("100px").HtmlAttributes(new { style = "text-align: right;" }); *@
+                    columns.Bound(p => p.IsActive)
+                    .Title("Active?")
+                    .ClientTemplate(
+                    "# if(IsActive) { #" +
+                    "<span class='text-success'><i class='fa-solid fa-circle-check fa-lg'></i></span>" +
+                    "# } else { #" +
+                    "<span class='text-danger'><i class='fa-solid fa-circle-xmark fa-lg'></i></span>" +
+                    "# } #")
+                    .Width("90px")
+                    .HtmlAttributes(new { style = "text-align:center;" });
+                    columns.Command(command =>
+                    {
+                        command.Custom("Edit").Text("Edit").Click("onEditItem");
+                        command.Custom("Delete").Text("Delete").Click("onDeleteItem");
+                    }).Title("Actions").Width(120).HtmlAttributes(new { style = "text-align:center;" });
+                })
+                .ToolBar(tools =>
+                {
+                    tools.Custom()
+                    .Text("Download Sample")
+                    .IconClass("k-icon k-i-download")
+                    .HtmlAttributes(new
+                    {
+                        onclick = "downloadSample()",
+                        style = "background-color:#198754; color:white; border:none;"
+                    });
+
+             @*     tools.Custom()
+                .Text("Bulk Upload")
+                .IconClass("k-icon k-i-upload")
+                .HtmlAttributes(new
+                {
+                    onclick = "openUpload()",
+                    @class = "custom-toolbar-btn"
+                });
+
+            tools.Excel()
+                .Text("Export to Excel")
+                .HtmlAttributes(new
+                {
+                    @class = "custom-toolbar-btn"
+                }); *@
+                    tools.Custom()
+                        .Text("Bulk Upload")
+                        .IconClass("k-icon k-i-upload")
+                        .HtmlAttributes(new
+                        {
+                            onclick = "openUpload()",
+                            @class = "toolbar-purple-btn"
+                        });
+
+                    tools.Excel()
+                        .Text("Export to Excel")
+                        .HtmlAttributes(new
+                        {
+                            @class = "toolbar-purple-btn"
+                        });
+                    tools.Search(); 
+                })
+                .Excel(excel => excel.AllPages(true).FileName("Item.xlsx"))
+                .Pageable(pager => pager.Refresh(true).ButtonCount(5).PageSizes(new int[] { 10, 20, 300 }))
+                .Sortable()
+                .Scrollable()
+                .Filterable()
+                .HtmlAttributes(new { style = "height:calc(100vh - 10.5rem)" })
+                .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(300)
+                .Read(read => read.Action("GetItem", "Item"))
+                )
+                )
+    </div>
+</div>
+
+<!-- Kendo Window for Item Add/Edit -->
+<div id="ItemWindow"></div>
+
+<!-- Delete Confirmation Popup -->
+<div id="confirmDeleteWindow"></div>
+
+<!-- Upload Window -->
+<div id="uploadWindow"></div>
+
+@section Scripts {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+
+    <script>
+
+        // Kendo Window for Add/Edit
+        var ItemWindow = $("#ItemWindow").kendoWindow({
+            width: "90%",
+            title: "Item",
+            visible: false,
+            modal: true,
+            resizable: false
+        }).data("kendoWindow");
+
+        function onAddItem() {
+            openItemPopup(0);
+        }
+
+        function onEditItem(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            openItemPopup(dataItem.Id);
+        }
+
+        function openItemPopup(id) {
+            var title = id === 0 ? "Add New Machine" : "Edit Machine";
+            ItemWindow.title(title);
+            ItemWindow.refresh({
+                url: '@Url.Action("AddOrEdit", "Item")' + '?id=' + id,
+                type: "GET",
+                complete: function () {
+                    ItemWindow.center().open();
+                }
+            });
+        }
+
+        // Toast notification
+        function showToast(message, type) {
+            var toast = $('<div class="toast-message ' + type + '">' + message + '</div>');
+            $("#toast-container").append(toast);
+            setTimeout(function () {
+                toast.fadeOut(600, function () { $(this).remove(); });
+            }, 3000);
+        }
+
+        // Delete functionality
+        var deleteId = 0;
+        var confirmWindow = $("#confirmDeleteWindow").kendoWindow({
+            width: "400px",
+            title: "Confirm Delete",
+            modal: true,
+            visible: false,
+            resizable: false,
+            actions: ["Close"]
+        }).data("kendoWindow");
+
+        function onDeleteItem(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            deleteId = dataItem.Id;
+
+            var content = `
+                <div class="text-center p-3">
+                    <i class="fa-solid fa-triangle-exclamation text-danger fa-3x mb-3"></i>
+                    <h5>Are you sure?</h5>
+                    <p class="text-muted">You want to delete this Item?</p>
+                    <div class="mt-4">
+                        <button class="btn btn-danger me-2" onclick="confirmDelete()">Delete</button>
+                        <button class="btn btn-secondary" onclick="confirmWindow.close()">Cancel</button>
+                    </div>
+                </div>
+            `;
+            confirmWindow.content(content);
+            confirmWindow.center().open();
+        }
+
+        function confirmDelete() {
+            $.ajax({
+                url: '@Url.Action("DeleteConfirmed", "Item")',
+                type: "POST",
+                data: { id: deleteId },
+                success: function (response) {
+                    if (response.success) {
+                        showToast(response.message, "success");
+                        $("#gridItem").data("kendoGrid").dataSource.read();
+                    } else {
+                        showToast(response.message, "error");
+                    }
+                    confirmWindow.close();
+                },
+                error: function () {
+                    showToast("Error deleting Machine!", "error");
+                    confirmWindow.close();
+                }
+            });
+        }
+
+        // Upload Excel Code 
+        var uploadWin = $("#uploadWindow").kendoWindow({
+            title: "Excel Bulk Upload",
+            width: "400px",
+            modal: true,
+            visible: false
+        }).data("kendoWindow");
+
+        function openUpload() {
+            uploadWin.content(`
+                <input type="file" id="excelFile" class="form-control mb-3" />
+                <button class="btn btn-primary w-100" onclick="uploadExcel()">Upload</button>
+            `);
+            uploadWin.center().open();
+        }
+
+        function downloadSample() {
+            window.location.href = '/excelsample/Machine_Sample.xlsx';
+        }
+
+        function uploadExcel() {
+            var fileInput = document.getElementById("excelFile");
+            var file = fileInput.files[0];
+
+            if (!file) {
+                showToast("Please select an Excel file.", "error");
+                return;
+            }
+
+            var fd = new FormData();
+            fd.append("file", file);
+            debugger;
+            $.ajax({
+                url: '@Url.Action("UploadItemExcel", "Item")',
+                type: "POST",
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res && res.success) {
+                        showToast(res.message || "Excel uploaded successfully.", "success");
+                        uploadWin.close();
+                        $("#gridItem").data("kendoGrid").dataSource.read();
+                    } else {
+                        showToast(res.message || "Excel upload failed.", "error");
+                        uploadWin.close();
+                        $("#gridItem").data("kendoGrid").dataSource.read();
+                    }
+                },
+                error: function () {
+                    showToast("Something went wrong while uploading Excel.", "error");
+                    uploadWin.close();
+                    $("#gridItem").data("kendoGrid").dataSource.read();
+                }
+            });
+        }
+
+    </script>
+
+  @*   <style>
+    
+
+        .toast-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #002d62;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 9999;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            font-weight: 500;
+        }
+
+            .toast-message.error {
+                background-color: #dc3545 !important;
+                color: #fff !important;
+            }
+
+            .toast-message.success {
+                background-color: #28a745 !important;
+                color: #fff !important;
+            }
+           
+    </style> *@
+}

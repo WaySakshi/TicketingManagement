@@ -1,0 +1,226 @@
+@model IEnumerable<TicketingModel.Branch.BranchViewModel>
+@using Kendo.Mvc.UI
+@using Kendo.Mvc.Extensions
+@{
+    ViewData["Title"] = "Branch";
+}
+<div id="toast-container"></div>
+<div class="card">
+    <div class="card-header text-center p-2 border-bottom-0 d-flex justify-content-between">
+        <h4 class=" mb-0">
+            Branch 
+        </h4>
+        <button class="btn btn-sm  btn-dark" onclick="onAddBranch()">
+            <i data-lucide="plus"></i>
+            Branch
+        </button>
+    </div>
+    <div class="card-body p-1">
+        
+        @(Html.Kendo().Grid<TicketingModel.Branch.BranchViewModel>()
+                .Name("gridBranch")
+                .Columns(columns =>
+                {
+                    columns.Bound(p => p.Id).Hidden();
+                    columns.Bound(p => p.Name)
+                    .Title("Branch Name")
+                    .Width(160);  
+                    columns.Bound(p => p.IsActive)
+                    .Title("Active?")
+                    .ClientTemplate(
+                    "#= IsActive ? " +
+                    "'<span class=\\\"text-success\\\"><i class=\\\"fa-solid fa-circle-check fa-lg\\\"></i></span>' : " +
+                    "'<span class=\\\"text-danger\\\"><i class=\\\"fa-solid fa-circle-xmark fa-lg\\\"></i></span>' #"
+                    )
+                    .Width("8%")
+                    .HtmlAttributes(new { style = "text-align:center;" });
+                    columns.Command(command =>
+                    {
+                        command.Custom("Edit")
+                    .Text("Edit")
+                    .Click("onEditBranch");
+
+                        command.Custom("Delete")
+                    .Text("Delete")
+                    .Click("onDeleteBranch");
+                    })
+                    .Title("Actions")
+                    .Width("16%")
+                    .HtmlAttributes(new { style = "text-align:center;" });
+                })
+
+                .ToolBar(tools =>
+                {
+                    tools.Excel().Text("Export to Excel");
+                    tools.Search();
+                })
+                .Excel(excel => excel
+                .AllPages(true)
+                .FileName("Branch.xlsx")
+                )
+                .Pageable(pager => pager
+                .Refresh(true)
+                .ButtonCount(5)
+                .PageSizes(new int[] { 10, 20, 50 })
+                )
+                .Sortable()
+                .HtmlAttributes(new { style = "height:calc(100vh - 10.5rem)" })
+                .Scrollable()
+                .Filterable()
+                .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(10)
+                .Read(read => read.Action("GetBranchs", "Branch"))
+                )
+                )
+    </div>
+</div>
+<!-- Kendo Window for Branch Add/Edit -->
+<div id="BranchWindow"></div>
+
+@* Delete Confirmaiton Popup *@
+<div id="confirmDeleteWindow"></div>
+
+@section Scripts {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    <script>
+        var BranchWindow = $("#BranchWindow").kendoWindow({
+            width: "700px",
+            title: "Branch",
+            visible: false,
+            modal: true,
+            resizable: false
+        }).data("kendoWindow");
+
+        function onAddBranch() {
+            openBranchPopup(0);
+        }
+
+        function onEditBranch(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            openBranchPopup(dataItem.Id);
+        }
+
+        function openBranchPopup(id) {
+            var title = id === 0 ? "Add New Branch" : "Edit Branch";
+            BranchWindow.title(title);
+
+            BranchWindow.refresh({
+                url: '@Url.Action("AddOrEdit", "Branch")' + '?id=' + id,
+                type: "GET",
+                complete: function () {
+                    BranchWindow.center().open();
+                }
+            });
+        }
+
+
+         function showToast(message, type) {
+            var toast = $('<div class="toast-message ' + type + '">' + message + '</div>');
+            $("#toast-container").append(toast);
+            setTimeout(function () {
+                toast.fadeOut(600, function () { $(this).remove(); });
+            }, 3000);
+        }
+
+        // Example: Open Add/Edit Popup
+        $("#btnAddUser").on("click", function () {
+            debugger;
+            userWindow = $("<div />").kendoWindow({
+                title: "Add Branch",
+                content: "@Url.Action("AddOrEdit", "Branch")",
+                modal: true,
+                width: "700px",
+                height: "auto",
+                visible: false,
+                actions: ["Close"]
+            }).data("kendoWindow");
+
+            userWindow.center().open();
+        });
+    </script>
+
+    <script>
+        var deleteId = 0;
+
+        var confirmWindow = $("#confirmDeleteWindow").kendoWindow({
+            width: "400px",
+            title: "Confirm Delete",
+            modal: true,
+            visible: false,
+            resizable: false,
+            actions: ["Close"]
+        }).data("kendoWindow");
+
+        function onDeleteBranch(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            deleteId = dataItem.Id;
+
+            var content = `
+                <div class="text-center p-3">
+                    <i class="fa-solid fa-triangle-exclamation text-danger fa-3x mb-3"></i>
+                    <h5>Are you sure?</h5>
+                    <p class="text-muted">You want to delete this Branch?</p>
+
+                    <div class="mt-4">
+                        <button class="btn btn-danger me-2" onclick="confirmDelete()">Delete</button>
+                        <button class="btn btn-secondary" onclick="confirmWindow.close()">Cancel</button>
+                    </div>
+                </div>
+            `;
+
+            confirmWindow.content(content);
+            confirmWindow.center().open();
+        }
+
+        function confirmDelete() {
+            $.ajax({
+                url: '@Url.Action("DeleteConfirmed", "Branch")',
+                type: "POST",
+                data: { id: deleteId },
+                success: function (response) {
+                    if (response.success) {
+                        showToast(response.message, "success");
+                        $("#gridBranch").data("kendoGrid").dataSource.read();
+                    } else {
+                        showToast(response.message, "error");
+                    }
+                    confirmWindow.close();
+                },
+                error: function () {
+                    showToast("Error deleting Branch!", "error");
+                    confirmWindow.close();
+                }
+            });
+        }
+    </script>
+
+}
+<style>
+
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+
+        .toast-message.error,
+        .toast-message.err {
+            background-color: #dc3545 !important;
+            color: #fff !important;
+        }
+
+    /* .card {
+        z-index: -5;
+    } */
+</style>

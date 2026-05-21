@@ -1,0 +1,409 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.UserModel.UserViewModel
+@using System.Security.Claims
+
+
+<script>
+
+    $(document).ready(function () {
+
+           var isEdit = @Model.Id > 0;
+
+            $(".password-input").attr("type", "password");
+            $(".password-toggle i").removeClass("fa-eye").addClass("fa-eye-slash");
+       });
+
+    $(document).off("click", ".password-toggle").on("click", ".password-toggle", function () {
+        debugger
+        const wrapper = $(this).closest(".password-toggle-wrapper");
+        const input = wrapper.find(".password-input");
+        const icon = $(this).find("i");
+
+        if (input.attr("type") === "password") {
+            input.attr("type", "text");
+            icon.removeClass("fa-eye-slash").addClass("fa-eye");
+        } else {
+            input.attr("type", "password");
+            icon.removeClass("fa-eye").addClass("fa-eye-slash");
+        }
+    });
+
+
+
+        // $(document).ready(function () {
+       //  $("#userForm").kendoValidator({
+       //      rules: {
+       //          comboboxrequired: function (input) {
+       //              if (input.is("[name='RoleId']")) {
+       //                  var widget = input.data("kendoComboBox");
+       //                  return widget && widget.value() !== "";
+       //              }
+       //              return true;
+       //          }
+       //      },
+       //      messages: {
+       //          comboboxrequired: "This field is required"
+       //      }
+       //  });
+    document.getElementById("PhoneNumber").addEventListener("input", function () {
+        if (this.value.length > 10) {
+            this.value = this.value.slice(0, 10);
+        }
+    });
+
+    // $(document).ready(function () {
+    //     if (@Model.Id == 0) {
+    //         var combo = $("#RoleId").data("kendoComboBox");
+    //         if (combo) {
+    //             combo.value("");
+    //         }
+    //     }
+    // });
+</script>
+
+<form id="userForm" asp-action="_AddOrEdit" asp-controller="User" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="UserTypeId" value="@ViewBag.UserTypeId" />
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label asp-for="Name" class="form-label">Name  @(ViewBag.UserType == "Customer" ? "/ Company" : "") <span class="asterisk_input ps-2"></span></label>
+            <input asp-for="Name" class="form-control form-control-sm" maxlength="25" autocomplete="off" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="Email" class="form-label">Email <span class="asterisk_input ps-2"></span></label>
+            <input asp-for="Email" type="email" class="form-control form-control-sm" maxlength="50" autocomplete="off" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="PhoneNumber" class="form-label">Phone No. <span class="asterisk_input ps-2"></span></label>
+            <input asp-for="PhoneNumber"
+                   type="text"
+                   class="form-control form-control-sm"
+                   maxlength="10"
+                   oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10);" autocomplete="off" />
+            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="UserName" class="form-label">Username <span class="asterisk_input ps-2"></span></label>
+            <input asp-for="UserName" class="form-control form-control-sm" maxlength="20" autocomplete="off" />
+            <span asp-validation-for="UserName" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-3 position-relative password-toggle-wrapper">
+            <label asp-for="Password" class="form-label">Password <span class="asterisk_input ps-2"></span></label>
+            <div class="input-group">
+                <input asp-for="Password"
+                       value="@Model.Password"
+                       class="form-control form-control-sm password-input"
+                       maxlength="15" autocomplete="off" />
+                <span class="input-group-text password-toggle" style="cursor:pointer">
+                    <i class="fa fa-eye-slash"></i>
+                </span>
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-3 position-relative password-toggle-wrapper">
+            <label asp-for="ConfirmPassword" class="form-label">Confirm Password <span class="asterisk_input ps-2"></span></label>
+            <div class="input-group">
+                <input asp-for="ConfirmPassword"
+                       value="@Model.ConfirmPassword"
+                       id="ConfirmPassword"
+                       class="form-control form-control-sm password-input"
+                       maxlength="15" autocomplete="off" />
+
+                <span class="input-group-text password-toggle" style="cursor:pointer">
+                    <i class="fa fa-eye-slash"></i>
+                </span>
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+
+
+
+        @*          <div class="col-md-3">
+                <label asp-for="RoleId" class="form-label">
+                    Role <span class="asterisk_input ps-2"></span>
+                </label>
+                @(Html.Kendo().ComboBoxFor(m => m.RoleId)
+                            .DataTextField("RoleName")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .Read(read => read.Action("GetRolesdropdown", "Role"));
+                            })
+                            )
+
+            <span asp-validation-for="RoleId" class="text-danger small"></span>
+        </div> *@
+
+
+        @if (ViewBag.UserType != "Admin")
+        {
+            <div class="col-md-3">
+                <label asp-for="DesignationId" class="form-label">
+                    Designation
+                </label>
+
+                @(Html.Kendo().ComboBoxFor(m => m.DesignationId)
+                            .DataTextField("Name")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                                            //.HtmlAttributes(new { required = "required" })
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .Read(read => read.Action("GetDesignationsdropdown", "Designation"));
+                            })
+                            )
+
+
+            <span asp-validation-for="DesignationId" class="text-danger small"></span>
+        </div>
+                }
+
+        @if (ViewBag.UserType != "Admin")
+        {
+            <div class="col-md-3">
+                <label asp-for="DepartmentId" class="form-label">
+                    Department
+                </label>
+
+@*               @(Html.Kendo().ComboBoxFor(m => m.DepartmentId)
+                            .DataTextField("Name")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                                            //.HtmlAttributes(new { required = "required" })
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .Read(read => read.Action("GetDepartmentsdropdown", "Department"));
+                            })
+                            ) *@
+
+                @(Html.Kendo().MultiSelectFor(m => m.DepartmentIds)
+                            .DataTextField("Name")
+                            .DataValueField("Id")
+                            .Placeholder("--select departments--")
+                            .AutoBind(true)
+                            .Filter(FilterType.Contains)
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .Read(read => read.Action("GetDepartmentsdropdown", "Department"));
+                            })
+                            )
+
+
+            <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+        </div>
+        }
+        @if (User.FindFirstValue("Tenant") == "BBINDIA" && ViewBag.UserType == "Customer")
+        {
+            <!-- Gender -->
+            <div class="col-md-3">
+                <label asp-for="Gender" class="form-label">Gender</label>
+                @(
+                            Html.Kendo().ComboBoxFor(m => m.Gender)
+                            .DataTextField("Name")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                            .BindTo((IEnumerable<object>)ViewBag.GenderList)
+                            )
+            <span asp-validation-for="Gender" class="text-danger small"></span>
+        </div>
+
+            <!-- Alternate Number -->
+            <div class="col-md-3">
+                <label asp-for="AlternateNumber" class="form-label">Alternate Number</label>
+                <input asp-for="AlternateNumber" class="form-control" autocomplete="off"/>
+                <span asp-validation-for="AlternateNumber" class="text-danger small"></span>
+            </div>
+
+            <!-- Relationship -->
+            <div class="col-md-3">
+                <label asp-for="Relationship" class="form-label">Relationship (Alternate Number)</label>
+                <input asp-for="Relationship" class="form-control" autocomplete="off"/>
+                <span asp-validation-for="Relationship" class="text-danger small"></span>
+            </div>
+
+            <!-- Concern Pserson -->
+            <div class="col-md-3">
+                <label asp-for="ConcernPerson" class="form-label">Concern Person</label>
+                <input asp-for="ConcernPerson" class="form-control" autocomplete="off" />
+                <span asp-validation-for="ConcernPerson" class="text-danger small"></span>
+            </div>
+        }
+
+        @if (ViewBag.UserType == "Service Engineer")
+        {
+            <div class="col-md-3">
+                <label asp-for="ComplaintTypeId" class="form-label">
+                    Type
+                </label>
+
+                @(Html.Kendo().ComboBoxFor(m => m.ComplaintTypeId)
+                            .DataTextField("Name")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                                            //.HtmlAttributes(new { required = "required" })
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .Read(read => read.Action("GetComplaintTypesdropdown", "ComplaintType"));
+                            })
+                            )
+
+
+            <span asp-validation-for="ComplaintTypeId" class="text-danger small"></span>
+        </div>
+        }
+
+        @if (ViewBag.UserType != "Customer" && ViewBag.UserType != "Admin")
+        {
+            <div class="col-md-3">
+                <label asp-for="CompanyId" class="form-label position-relative">Company </label>
+                @(
+                            Html.Kendo().ComboBoxFor(m => m.CompanyId)
+                            .DataTextField("CompanyName")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                                            // .HtmlAttributes(new { required = "required" })
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .PageSize(100)
+                            .ServerOperation(true)
+                            .Read(read => read.Action("GetCompanyDropdown", "Company"));
+                            })
+                            )
+            <span asp-validation-for="CompanyId" class="text-danger small"></span>
+        </div>
+                }
+
+        @if (ViewBag.UserType != "Customer" && ViewBag.UserType != "Admin")
+        {
+            <div class="col-md-3">
+                <label asp-for="BranchId" class="form-label position-relative">Branch </label>
+                @(
+                            Html.Kendo().ComboBoxFor(m => m.BranchId)
+                            .DataTextField("Name")
+                            .DataValueField("Id")
+                            .Placeholder("--select--")
+                            .Filter(FilterType.Contains)
+                            .AutoBind(true)
+                                            // .HtmlAttributes(new { required = "required" })
+                            .DataSource(source =>
+                            {
+                                source.Ajax()
+                            .PageSize(100)
+                            .ServerOperation(true)
+                            .Read(read => read.Action("GetBranchsdropdown", "Branch"));
+                            })
+                            )
+            <span asp-validation-for="CompanyId" class="text-danger small"></span>
+        </div>
+                }
+
+
+
+        <div class="col-md-3 d-flex align-items-center">
+            <div class="form-check mt-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Is Active?</label>
+            </div>
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+            <div class="form-check mt-4">
+                <input asp-for="IsWhatsAppEnabled" class="form-check-input" />
+                <label asp-for="IsWhatsAppEnabled" class="form-check-label">Is WhatsAppEnabled?</label>
+            </div>
+        </div>
+    </div>
+
+
+    @if (ViewBag.UserType == "Customer")
+    {
+        if (Model.Id > 0)
+        {
+            <!-- CUSTOMER : EDIT MODE -->
+            <partial name="_EditAssignBranch" />
+            <partial name="_EditAssignSalesman" />
+            <partial name="_EditAssignServiceEngineer" />
+        }
+        else
+        {
+            <!-- CUSTOMER : ADD MODE -->
+            <partial name="_AssignBranch" />
+            <partial name="_AssignSalesman" />
+            <partial name="_AssignServiceEngineer" />
+        }
+    }
+    else if (ViewBag.UserType == "Admin")
+    {
+        <!-- ADMIN : NO PARTIALS -->
+    }
+    else
+    {
+        if (ViewBag.UserType == "User")
+        {
+            if (Model.Id > 0)
+            {
+                <!-- User : Edit Mode-->
+                <partial name="_EditAssignUser" />
+            }
+            else
+            {
+                <!-- User : Add Mode-->
+                <partial name="_AssignUser" />
+            }
+        }
+    }
+
+
+
+    <input type="hidden" asp-for="Id" />
+    <div class="mt-4 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-sm btn-primary" onclick="submitUserForm()">
+            <i class="fa-solid fa-floppy-disk me-1"></i> @(Model.Id > 0 ? "Update" : "Save")
+        </button>
+    </div>
+</form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+}
+<style>
+    .toast-message.error,
+    .toast-message.err {
+        background-color: #dc3545 !important;
+        color: #fff !important;
+    }
+</style>
+
+
+
+

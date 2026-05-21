@@ -1,0 +1,14 @@
+D:\Project_2026\TicketingManagement\TicketingModel\bin\Release\net9.0\TicketingModel.deps.json
+D:\Project_2026\TicketingManagement\TicketingModel\bin\Release\net9.0\TicketingModel.dll
+D:\Project_2026\TicketingManagement\TicketingModel\bin\Release\net9.0\TicketingModel.pdb
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.csproj.AssemblyReference.cache
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.AssemblyInfoInputs.cache
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.AssemblyInfo.cs
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.csproj.CoreCompileInputs.cache
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\Telerik.Licensing.LicenseInfo.cs
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.sourcelink.json
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.dll
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\refint\TicketingModel.dll
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\TicketingModel.pdb
+D:\Project_2026\TicketingManagement\TicketingModel\obj\Release\net9.0\ref\TicketingModel.dll

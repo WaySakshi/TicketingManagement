@@ -1,0 +1,230 @@
+@using Kendo.Mvc.UI
+@{
+    ViewData["Title"] = "User";
+    var data = Model; 
+}
+<head>
+    <style>
+        /* .card {
+            z-index: -5; */
+        }
+    </style>
+</head>
+
+<div id="toast-container"></div>
+<div class="card">
+    <div class="card-header text-center p-2 border-bottom-0 d-flex justify-content-between">
+        <h4 class=" mb-0">
+            @ViewBag.AddButton
+        </h4>
+
+        <button class="btn btn-sm  btn-dark" onclick="onAddUser('@ViewBag.RoleFilterId')">
+            <i data-lucide="plus"></i>
+            @ViewBag.AddButton
+        </button>
+        
+    </div>
+    
+    @{
+        bool showNameColumn = ViewBag.AddButton != "Customer";
+    }
+    <div class="card-body p-1">
+        @(Html.Kendo().Grid<TicketingModel.UserModel.UserListViewModel>()
+                .Name("gridUser")
+                .Columns(columns =>
+                {
+                    columns.Bound(p => p.Id).Hidden();
+                    columns.Bound(p => p.Name).Title("Name").Width(160);
+                    if (showNameColumn)
+                    {
+                        columns.Bound(p => p.UserName).Title("User Name").Width(130);
+                    }
+                    columns.Bound(p => p.Email).Title("Email").Width("25%");
+                    columns.Bound(p => p.PhoneNumber).Title("Phone No").Width("13%");
+                    columns.Bound(p => p.IsActive)
+                    .Title("Active?")
+                    .ClientTemplate(
+                    "#= IsActive ? " +
+                    "'<span class=\\\"text-success\\\"><i class=\\\"fa-solid fa-circle-check fa-lg\\\"></i></span>' : " +
+                    "'<span class=\\\"text-danger\\\"><i class=\\\"fa-solid fa-circle-xmark fa-lg\\\"></i></span>' #"
+                    )
+                    .Width("8%");
+                    columns.Command(command =>
+                    {
+                        command.Custom("Edit").Click("onEdituser");
+                        command.Custom("Delete").Text("Delete").Click("onDeleteuser");
+                    }).Title("Actions").Width(80).HtmlAttributes(new { style = "text-align:center;" });
+                })
+                .ToolBar(tools =>
+                {
+                    tools.Excel().Text("Export to Excel");
+                    tools.Search();
+                })
+                .Excel(excel => excel
+                .FileName("UserList.xlsx")
+                .AllPages(true)
+                .Filterable(true)
+                .ProxyURL(Url.Action("GetUserList", "User"))
+                )
+                .Pageable(pager => pager
+                .Refresh(true)
+                .ButtonCount(5)
+                .PageSizes(new int[] { 10, 20, 50 })
+                )
+                .Sortable()
+                .Scrollable()
+                .Filterable()
+
+                .HtmlAttributes(new { style = "height:calc(100vh - 10.5rem)" })
+                .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(10)
+                .Read(read => read.Action("GetUserList", "User", new { UserTypeId = ViewBag.UserTypeId }))
+                )
+                )
+    </div>
+</div>
+<!-- Kendo Window container -->
+<div id="userWindow"></div>
+
+@* Delete Confirmaiton Popup *@
+<div id="confirmDeleteWindow"></div>
+
+@section Scripts {
+    <link href="~/css/user.css" rel="stylesheet" />
+    <script src="~/js//User/create.js"></script>
+    <script>
+        var userWindow = $("#userWindow").kendoWindow({
+            modal: true,
+            width: "85%",
+            height: "auto",
+            visible: false,
+            scrollable: true,
+            actions: ["Close"]
+        }).data("kendoWindow");
+
+        function onAddUser(RoleFilterId) {
+            var id = 0;
+            var userType = "@ViewBag.AddButton";
+            var userTypeId = "@ViewBag.UserTypeId";
+
+            userWindow.title("Add " + userType);
+
+            userWindow.refresh({
+                url: '@Url.Action("_AddOrEdit", "User")'
+                    + '?id=' + id
+                    + '&userType=' + encodeURIComponent(userType)
+                    + '&userTypeId=' + userTypeId,
+                type: "GET",
+                complete: function () {
+                    $.validator.unobtrusive.parse("#userForm");
+                    userWindow.center().open();
+                }
+            });
+        }
+
+
+
+        // function onEdituser(e) {
+        //     e.preventDefault();
+
+        //     var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+        //     window.location.href =
+        //         '@Url.Action("Edit", "User")' + '?id=' + dataItem.Id;
+        // }
+
+
+
+
+        function onEdituser(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            openuserPopup(dataItem.Id);
+        }
+
+        function openuserPopup(id) {
+            var title = id === 0 ? "Add "+"@ViewBag.AddButton" : "Edit "+"@ViewBag.AddButton";
+            userWindow.title(title);
+            userWindow.refresh({
+                url: '@Url.Action("_AddOrEdit", "User")' + '?id=' + id,
+                type: "GET",
+                complete: function () {
+                    $.validator.unobtrusive.parse("#userForm");
+                    userWindow.center().open();
+                }
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type) {
+            var toast = $('<div class="toast-message ' + type + '">' + message + '</div>');
+            $("#toast-container").append(toast);
+            setTimeout(function () {
+                toast.fadeOut(600, function () { $(this).remove(); });
+            }, 3000);
+        }
+
+    </script>
+
+    <!-- Delete code of Complaint Type-->
+    <script>
+        var deleteId = 0;
+
+        var confirmWindow = $("#confirmDeleteWindow").kendoWindow({
+            width: "400px",
+            title: "Confirm Delete",
+            modal: true,
+            visible: false,
+            resizable: false,
+            actions: ["Close"]
+        }).data("kendoWindow");
+
+        function onDeleteuser(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            deleteId = dataItem.Id;
+
+            var content = `
+                <div class="text-center p-3">
+                    <i class="fa-solid fa-triangle-exclamation text-danger fa-3x mb-3"></i>
+                    <h5>Are you sure?</h5>
+                    <p class="text-muted">You want to delete this ${"@ViewBag.AddButton"}</p>
+
+                    <div class="mt-4">
+                        <button class="btn btn-danger me-2" onclick="confirmDelete()">Delete</button>
+                        <button class="btn btn-secondary" onclick="confirmWindow.close()">Cancel</button>
+                    </div>
+                </div>
+            `;
+
+            confirmWindow.content(content);
+            confirmWindow.center().open();
+        }
+
+        function confirmDelete() {
+            $.ajax({
+                url: '@Url.Action("DeleteConfirmed", "User")',
+                type: "POST",
+                data: { id: deleteId },
+                success: function (response) {
+                    if (response.success) {
+                        showToast(response.message, "success");
+                        $("#gridUser").data("kendoGrid").dataSource.read();
+                    } else {
+                        showToast(response.message, "error");
+                    }
+                    confirmWindow.close();
+                },
+                error: function () {
+                    showToast("Error deleting User!", "error");
+                    confirmWindow.close();
+                }
+            });
+        }
+    </script>
+}
+
+
+
+

@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "pms-kapoor-app",
+  "private_key_id": "5bd9c735031d2fa645f677a646f2de117e5e0969",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDDo7plsV3Oy+3a\nuUCUfdh73j7z0Iyye7x+PCcYGjOOFom20xUmh5Ht4FLfHmpiPr6jHuPDns63Eua4\n8kWJ31SLLKpBRGjekLtPKmZwpRzi2Xy4iVfAQ+AlLOCURLVXEOEUMb0B5ftmiYxu\nRWIzdttTdOYp2u+7RRSKLtXboq9TMUUPKwan6SVCJ3jgxK6TZaWdTH/TYuZRh8Nz\nYiBj5kjV7U9d1TLKRWJN3FySkaL0p5NWm0AyyuYB2atbeP1WnWraZqeIW2mG47TE\no7R9Ic7Uj4kPIPyMr3ufWjfKXDbnQc6lXb2rtzlZlm5nMYNqxgGJ77nrvTb/xlAS\nvs0ssD09AgMBAAECggEADTuICkRQqMHc3PAuSMzpRVmPLv0SYykg4vXtHAF7rrbi\nCjJlShWd3nXPjSVYwzvkt5JJjAv0Beh6oBRM9UochQxYmLEImdM2xCBFTQWx+jsF\nJ1Ms0wWURddu+kBadqDe5HeHxfbZBgK0M6owPfRiWdb8kWSsVeGShdUspF4w1yLN\n9ixV3m3y2VYFEZ4wgaExWHZIl4uwWeIfBxrQXKd48aTC+ejgNs89R7Sddq9nWJGq\nLYBWdlkgYewsPhduJUVa4ZMEvuuz12PgmvlqV8mfjnoigBKoRtoYnLIjtuIEHLZf\nl8bpi9RHI2iRm988i1fbQ4na6eekKtrJJcayXMXCmQKBgQDkETAskV5QES95HbW4\n3yfRBd02DY7VzsuNy4vTw1wgJfXglZcFD4BvxUv64Rx3qSSM/kaxKbDrnWwU9OKF\nn5TqQ8PP8Gr/IIJD9zUwxXND0D/XWHaGJoEjQeNwo2xfeWstA2JrPlftjaIRs2y1\ntXLXuBP6JO/P3rKlDG62x4eoKQKBgQDbmc5wLz3n0HVXO9ifWLFzh8p5s8sl1Nh7\n/AUNLIo9aeMY3cOXy3ZbMpeBFBddG4xWZOP1fcFb3D7qFR5fiL63I6SvqVq1GMOI\nWE886pPik9QMbgxRQ5wA+DIhZxYEDuFthHD5Ei148q4BOf5FhkqnOEKbrldaih2s\naDnQ69ue9QKBgQCYPtUe20fPQTmkq22U5PsqcLS0EabpGawOkvNbwM0t9MlHS/TN\nfwSpGFbZOg8L3lC1AkVknMUq9CKjdroEo3wASo5bsE1s1GHBRzQtw5FnkowbkEVG\n1ktcou5WUfHVZjNikCDSIIMH5IVtNY57Wo44bPyA/slLxYkR3tPFljr7yQKBgQC9\nMhsgniL4qKmf2Yi9aH2h6pjwF43rbyCAWVXEzt3fIW4ty0oranjzA3hyFew3JHfZ\nKx0XMRw4111A8ab0aezd/hBx4zeqFMbJnkPOWM/GgtRLTTjBfr1WPH98NcNLBcME\nRvnKLPYOYQ63Mc62+Ycx4I/Kbv8Fmz8LfdRqAfp6TQKBgQC3PRBtwjIzLkvVkIYH\n9H17/j3M0gzMNWI06HnHShob27+grhU3ZZMLPp16AhY1QxiivuPkP+MYuH5IWAFZ\nu8tpHPdJhQTaNk9j5k0sZ6twIDcezV98amEhFqwvjHETedaXjyMgwESmhMfdDfDC\nOIhOszo+8RmRkQ05HQ7XyU6PQw==\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@pms-kapoor-app.iam.gserviceaccount.com",
+  "client_id": "110765440669240216489",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40pms-kapoor-app.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

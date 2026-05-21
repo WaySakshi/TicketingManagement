@@ -1,0 +1,9 @@
+﻿# Git cache se remove karo (files delete nahi hongi)
+git rm -r --cached **/bin/
+git rm -r --cached **/obj/
+git rm -r --cached .vs/
+
+# Ab commit karo
+git add .gitignore
+git commit -m "Remove build artifacts and add .gitignore"
+/.vs/Ticketing

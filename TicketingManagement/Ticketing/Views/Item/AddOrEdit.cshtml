@@ -1,0 +1,552 @@
+﻿@model TicketingModel.Item.ItemViewModel
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Security.Claims
+@using static Ticketing.Controllers.TaxMasterController
+
+<form id="ItemForm">
+
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" id="itemid" name="Id" value="@Model.Id" />
+        <input type="hidden" name="Code" value="@Model.Code" />
+    }
+
+    <div class="item-modal-body">
+
+        <!-- ================= BASIC INFORMATION ================= -->
+        <div class="section-card">
+            <div class="section-header">Basic Information</div>
+            <div class="row g-3">
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Code</label>
+                    <input class="form-control" id="code" name="code" value="@Model.Code" placeholder="Code" readonly />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <span class="asterisk_input ps-2"></span>
+                    <label class="form-label">@(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine Name" : "Item Name")</label>
+                    <input class="form-control" id="ItemName" name="Name" value="@Model.Name" maxlength="99" placeholder=@(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine Name" : "Item Name") autocomplete="off" required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Description</label>
+                    <input class="form-control" id="description" name="description" value="@Model.Description" maxlength="500" placeholder="Description" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">BarCode</label>
+                    <input class="form-control" id="barcode" name="barcode" value="@Model.BarCode" maxlength="30" placeholder="BarCode" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Sku Code</label>
+                    <input class="form-control" id="skucode" name="skucode" value="@Model.SkuCode" maxlength="30" placeholder="SkuCode" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Sap Code</label>
+                    <input class="form-control" id="sapcode" name="sapcode" value="@Model.SapCode" maxlength="30" placeholder="SapCode" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Category</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.CategoryId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetCategoryDropdown", "Category"));
+                                        })
+                                        )
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Sub Category</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.SubCategoryId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .CascadeFrom("CategoryId")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetSubCategorybyCategoryIdDropdown", "SubCategory").Data("filterSubCategory"));
+                                        }))
+                    <span asp-validation-for="SubCategoryId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Brand</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.BrandId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetBrandDropdown", "Brand"));
+                                        }))
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Size</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.SizeId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetSizeDropdown", "Size"));
+                                        }))
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Color</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.ColorId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetColorDropdown", "Color"));
+                                        }))
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Quality</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.QualityId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetQualityDropdown", "Quality"));
+                                        }))
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Item Type</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.ItemTypeId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetItemTypeDropdown", "Item"));
+                                        }))
+                    <span asp-validation-for="ItemTypeId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Item Order</label>
+                    <input class="form-control" id="itemorder" name="itemorder" value="@Model.ItemOrder" maxlength="5" placeholder="Item Order" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Service Type</label>
+                    @Html.DropDownList("ServiceType", new List
+                                        < SelectListItem >
+                                        {
+                        new SelectListItem { Text = "Y", Value = "Y" },
+                                        new SelectListItem { Text = "N", Value = "N" }
+                                        },"Select Service Type", new { @class = "form-control", id = "servicetypeid" })
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Stock Audit</label>
+                    @Html.DropDownList("StockAudit", new List
+                                        < SelectListItem >
+                                        {
+                        new SelectListItem { Text = "Y", Value = "Y" },
+                                        new SelectListItem { Text = "N", Value = "N" }
+                                        },"Select Stock Audit", new { @class = "form-control", id = "stockauditid" })
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <span class="asterisk_input ps-2"></span>
+                    <label class="form-label">Department</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.DepartmentId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetDepartmentsdropdown", "Department"));
+                                        }))
+                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <span class="asterisk_input ps-2"></span>
+                    <label class="form-label">Company</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.CompanyId)
+                                        .DataTextField("CompanyName")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetCompanyDropdown", "Company"));
+                                        }))
+                    <span asp-validation-for="CompanyId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <span class="asterisk_input ps-2"></span>
+                    <label class="form-label">Branch</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.BranchId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .Filter(FilterType.Contains)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetBranchsdropdown", "Branch"));
+                                        }))
+                    <span asp-validation-for="BranchId" class="text-danger small"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= PRICE DETAILS ================= -->
+        <div class="section-card">
+            <div class="section-header">Price Details</div>
+            <div class="row g-3">
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">MRP</label>
+                    <input type="number" class="form-control" id="mrp" name="mrp" value="@Model.Mrp" min="0" maxlength="10" placeholder="MRP" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Sell Price</label>
+                    <input type="number" class="form-control" id="sellprice" name="sellprice" value="@Model.Sellprice" min="0" maxlength="10" placeholder="Sell Price" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Cost Price</label>
+                    <input type="number" class="form-control" id="costprice" name="costprice" value="@Model.Costprice" min="0" maxlength="10" placeholder="Cost Price" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">STD Price</label>
+                    <input type="number" class="form-control" id="stdprice" name="stdprice" value="@Model.STDPrice" min="0" maxlength="10" placeholder="STD Price" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">PC Price</label>
+                    <input type="number" class="form-control" id="pcprice" name="pcprice" value="@Model.PCPrice" maxlength="10" min="0" placeholder="PC Price" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Offer</label>
+                    <input type="number" class="form-control" id="offer" name="offer" value="@Model.Offer" maxlength="3" min="0" placeholder="Offer" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Reorder level</label>
+                    <input type="number" class="form-control" id="reorderlevel" name="reorderlevel" value="@Model.Reorderlevel" maxlength="10" min="0" placeholder="Reorder level" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Hsn Code</label>
+                    <input type="text" class="form-control" id="hsncode" name="hsncode" value="@Model.HsnCode" maxlength="20" placeholder="Hsn Code" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Max Qty</label>
+                    <input type="number" class="form-control" id="maxqty" name="maxqty" value="@Model.MaxQty" min="0" maxlength="10" placeholder="Max Qty" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Min Qty</label>
+                    <input type="number" class="form-control" id="minqty" name="minqty" value="@Model.MinQty" min="0" maxlength="10" placeholder="Min Qty" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Box Qty</label>
+                    <input type="number" class="form-control" id="boxqty" name="boxqty" value="@Model.BoxQty" min="0" maxlength="10" placeholder="Box Qty" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">MOU</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.MouId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetMouDropdown", "MeasurementUnit"));
+                                        }))
+                    <span asp-validation-for="MouId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Sub Mou </label>
+                    @(Html.Kendo().ComboBoxFor(m => m.SubMouId)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetMouDropdown", "MeasurementUnit"));
+                                        }))
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Item Image</label>
+                    @(Html.Kendo().Upload().Name("ItemImage").Multiple(false).Messages(mess => mess.Select("Click to Add image")))
+                    @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Current Image</label><br />
+                            <img src="@Model.ExistingImageUrl" style="max-height:150px;border:1px solid #ccc;padding:5px" />
+                            <a target="_blank" href="@Model.ExistingImageUrl">Current Image</a>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Type</label>
+                    <input type="text" class="form-control" id="type" name="type" value="@Model.Type" placeholder="Type" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Barcode Type</label>
+                    @(Html.Kendo().ComboBoxFor(m => m.IsUnique)
+                                        .DataTextField("Name")
+                                        .DataValueField("Id")
+                                        .Placeholder("--select--")
+                                        .SelectedIndex(0)
+                                        .AutoBind(true)
+                                        .DataSource(source =>
+                                        {
+                                            source.Ajax()
+                                            .PageSize(100)
+                                            .ServerOperation(true)
+                                            .Read(read => read.Action("GetBarcodePrintingTypeDropDown", "Item"));
+                                        }))
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">PO Qty</label>
+                    <input type="number" class="form-control" id="poqty" name="poqty" value="@Model.POQty" min="0" maxlength="10" placeholder="PO Qty" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">SO Qty</label>
+                    <input type="number" class="form-control" id="soqty" name="soqty" value="@Model.SOQty" min="0" maxlength="10" placeholder="SO Qty" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <label class="form-label">Challan Qty</label>
+                    <input type="number" class="form-control" id="challanqty" name="challanqty" value="@Model.ChallanQty" min="0" maxlength="10" placeholder="Challan Qty" autocomplete="off" />
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 form-check mt-4">
+                    <br>
+                    <input type="hidden" name="IsActive" value="false" />
+                    <input type="checkbox" class="form-check-input" id="IsActive" name="IsActive" value="true" @(Model.IsActive ? "checked" : "") />
+                    <label class="form-check-label" for="IsActive">Is Active</label>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= Additional Fields ================= -->
+        @if (Model.ItemAdditionalFieldsList.Count > 0)
+        {
+            <div class="section-card">
+                <div class="section-header">Additional Fields</div>
+                <div class="row g-3">
+                    @for (int i = 0; i < Model.ItemAdditionalFieldsList.Count; i++)
+                    {
+                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                            <input type="hidden" asp-for="ItemAdditionalFieldsList[i].AdditionalDetailId" />
+                            <input asp-for="ItemAdditionalFieldsList[i].Value" class="form-control" maxlength="250" placeholder="@Model.AdditionalFieldsList[i].Name" />
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- ================= TAX DETAILS ================= -->
+        <div class="section-card">
+            <div class="section-header">Tax Details</div>
+            @Html.Hidden("ItemTaxCategoryListJson")
+            @(Html.Kendo().Grid<TaxGridVM>()
+                        .Name("TaxGrid")
+                        .Columns(c =>
+                        {
+                            c.Bound(p => p.TaxName).Title("Tax Category").Editable("function(){return false;}");
+                            c.Bound(p => p.SelectedPercentage).ClientTemplate("#= renderDropdown(TaxName, SelectedPercentage, Percentages) #");
+                        })
+                        .DataSource(ds => ds
+                        .Ajax()
+                        .Read(r => r.Action("GetTaxGrid", "TaxMaster")
+                        .Data("additionalTaxGridData"))
+                        ))
+        </div>
+
+        <!-- ================= GST SLAB ================= -->
+        <div class="section-card">
+            <div class="section-header">GST Slab</div>
+            @Html.Hidden("ItemGSTSlabListJson")
+            @(Html.Kendo().Grid<TicketingModel.Item.GSTSlabViewModel>()
+                        .Name("gstslabgrid")
+                        .Columns(c =>
+                        {
+                            c.Bound(p => p.ItemId).Hidden();
+                            c.Bound(p => p.AmountFrom).Width(100);
+                            c.Bound(p => p.AmountTo).Width(100);
+                            c.Bound(p => p.GSTPer).Title("GST").Width(100);
+                            c.Command(command =>
+                            {
+                                command.Destroy().Text("").HtmlAttributes(new { onclick = "if (confirm('Are you sure you want to delete this record?')){return true;}else{event.stopPropagation(); event.preventDefault();};" });
+                            }).Width(50).Title("Action");
+                        })
+                        .Editable(editable => editable.Mode(GridEditMode.InCell).DisplayDeleteConfirmation(false).CreateAt(GridInsertRowPosition.Bottom))
+                        .ToolBar(t => t.Create())
+                        .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .Read(r => r.Action("GetGSTSlabByItem", "Item")
+                        .Data("additionalGSTSlabData"))
+                        .Events(events => events.Change("onGSTSlabChange"))
+                        ))
+        </div>
+
+        <!-- ================= Break Down ================= -->
+        <div class="section-card">
+            <div class="section-header">Break Down</div>
+            @Html.Hidden("ItemBreakDownListJson")
+            @(Html.Kendo().Grid<TicketingModel.Item.BreakDownViewModel>()
+                        .Name("breakdowngrid")
+                        .Columns(columns =>
+                        {
+                            columns.Bound(p => p.ItemId).Hidden();
+                            columns.Bound(p => p.BreakDownList).Title("Name").ClientTemplate("#= getBreakDownValue(BreakDownList) #").Width(100);
+                            columns.Bound(p => p.Description).Width(100);
+                            columns.Command(command =>
+                            {
+                                command.Destroy().Text("").HtmlAttributes(new { style = "min-width: 0px;", onclick = "if (confirm('Are you sure you want to delete this record?')){return true;}else{event.stopPropagation(); event.preventDefault();};" });
+                            }).Width(50).Title("Action");
+                        })
+                        .ToolBar(tools =>
+                        {
+                            tools.Create();
+                        })
+                        .Editable(editable => editable.Mode(GridEditMode.InCell).DisplayDeleteConfirmation(false).CreateAt(GridInsertRowPosition.Bottom))
+                        .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .Model(model =>
+                        {
+                            model.Id(p => p.Id);
+                            model.Field(p => p.BreakDownList).DefaultValue(new TicketingModel.Item.BreakDownDto());
+                        })
+                        .Read(r => r.Action("GetBreakDownTypeByItem", "Item").Data("additionalbreakdownData"))
+                        ))
+        </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <div class="modal-footer sticky-footer">
+        <button type="button" class="btn btn-primary" onclick="submitItemForm()">
+            <i class="fa fa-save me-1"></i> Save
+        </button>
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    .item-modal-body {
+        max-height: 78vh;
+        overflow-y: auto;
+        padding: 16px;
+        background: #f8f9fa;
+    }
+
+    .section-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+
+    .section-header {
+        font-weight: 600;
+        color: #5a2ca0;
+        border-bottom: 2px solid #5a2ca0;
+        margin-bottom: 12px;
+    }
+
+    .sticky-footer {
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+        padding: 10px;
+        border-top: 1px solid #ddd;
+    }
+</style>

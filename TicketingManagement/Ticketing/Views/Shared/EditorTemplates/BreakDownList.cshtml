@@ -1,0 +1,17 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.Item.BreakDownDto
+
+@(Html.Kendo().MultiColumnComboBoxFor(m => m)
+    .DataTextField("Name")
+    .DataValueField("Id")
+    .Placeholder("Select Break Down")
+    .FilterFields(new string[] { "Name" })
+      .Events(e => e.Change("onBreakDownChange"))
+    .Filter("contains")
+    .MinLength(1)
+    .DataSource(source =>
+    {
+        source.Custom().Transport(transport => transport.Read("GetAllBreakdown", "ComplaintType"));
+    })
+    .Virtual(v => v.ValueMapper("valueMapper"))
+)

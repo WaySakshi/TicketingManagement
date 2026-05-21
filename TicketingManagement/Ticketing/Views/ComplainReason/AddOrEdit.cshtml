@@ -1,0 +1,251 @@
+@model TicketingModel.ComplainReason.ComplainReasonViewModel
+
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+
+<form id="ComplainReasonForm">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <input type="hidden" asp-for="Code" />
+
+    <!-- ROW 1 : Complaint Type + Hours -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ComplaintTypeId" class="form-label">Complaint Type<span class="asterisk_input ps-2"></span></label>
+            
+            @(
+                Html.Kendo().ComboBoxFor(m => m.ComplaintTypeId)
+                    //.DataTextField("Code")
+                    .DataTextField("Text")
+                    .DataValueField("Id")
+                    .Placeholder("--select--")
+                    .Filter(FilterType.Contains)
+                    .AutoBind(true)
+                    .HtmlAttributes(new { required = "required" })
+                    //.Template("#= Code # - #= Name #")
+                    .Template("#= Text #")
+
+                        .DataSource(source =>
+                    {
+                        source.Ajax()
+                              .Read(read => read.Action("GetComplaintTypesdropdown", "ComplaintType"));
+                    })
+            )
+            <span asp-validation-for="ComplaintTypeId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="StandardTimeHrs" class="form-label">Standard Time (Hours)</label>
+            <span class="asterisk_input ps-2"></span>
+            <input type="number"
+                   class="form-control"
+                   asp-for="StandardTimeHrs"
+                   step="0.01"
+                   min="0"
+                   required />
+            <span asp-validation-for="StandardTimeHrs" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <!-- ROW 2 : Description FULL WIDTH -->
+    <div class="row">
+        <div class="col-12 mb-3">
+            <label for="Desription" class="form-label">Description</label>
+            <span class="asterisk_input ps-2"></span>
+
+            <input type="text"
+                   class="form-control"
+                   name="Desription"
+                   asp-for="@Model.Desription"
+                   required />
+
+            <span asp-validation-for="Desription" class="text-danger small"></span>
+        </div>
+    </div>
+
+
+    <!-- ROW 3 : Company + Branch -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <span class="asterisk_input ps-2"></span>
+            <label asp-for="CompanyId" class="form-label">Company</label>
+            @(
+                Html.Kendo().ComboBoxFor(m => m.CompanyId)
+                    .DataTextField("CompanyName")
+                    .DataValueField("Id")
+                    .Placeholder("--select--")
+                    .Filter(FilterType.Contains)
+                    .AutoBind(true)
+                    .HtmlAttributes(new { required = "required" })
+                    .DataSource(source =>
+                    {
+                        source.Ajax()
+                              .Read(read => read.Action("GetCompanyDropdown", "Company"));
+                    })
+            )
+            <span asp-validation-for="CompanyId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <span class="asterisk_input ps-2"></span>
+            <label asp-for="BranchId" class="form-label">Branch</label>
+            @(
+                Html.Kendo().ComboBoxFor(m => m.BranchId)
+                    .DataTextField("Name")
+                    .DataValueField("Id")
+                    .Placeholder("--select--")
+                    .Filter(FilterType.Contains)
+                    .AutoBind(true)
+                    .HtmlAttributes(new { required = "required" })
+                    .DataSource(source =>
+                    {
+                        source.Ajax()
+                              .Read(read => read.Action("GetBranchsdropdown", "Branch"));
+                    })
+            )
+            <span asp-validation-for="BranchId" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <!-- ROW 4 : Is Active -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <span class="asterisk_input ps-2"></span>
+            <label asp-for="DepartmentId" class="form-label">Department</label>
+            @(
+                        Html.Kendo().ComboBoxFor(m => m.DepartmentId)
+                        .DataTextField("Name")
+                        .DataValueField("Id")
+                        .Placeholder("--select--")
+                        .Filter(FilterType.Contains)
+                        .AutoBind(true)
+                        .HtmlAttributes(new { required = "required" })
+                        .DataSource(source =>
+                        {
+                            source.Ajax()
+                            .Read(read => read.Action("GetDepartmentsdropdown", "Department"));
+                        })
+                        )
+            <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+        </div>
+        <div class="col-6 mb-3 ms-3 form-check">
+            <input type="hidden" name="IsActive" value="false" />
+            <input type="checkbox"
+                   class="form-check-input"
+                   id="IsActive"
+                   name="IsActive"
+                   value="true"
+                   @(Model.IsActive ? "checked" : "") />
+            <label class="form-check-label" for="IsActive">Is Active</label>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <div class="text-end mt-3">
+        <button type="button"
+                id="btnSaveComplainReason"
+                class="btn btn-sm btn-primary"
+                onclick="submitComplainReasonForm()">
+            <i class="fa-solid fa-floppy-disk me-1"></i>Save
+        </button>
+    </div>
+
+
+</form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .text-danger {
+            color: #dc3545 !important;
+            font-size: 0.875rem;
+        }
+    </style>
+}
+
+<script>
+
+
+    $(document).ready(function () {
+        $("#ComplainReasonForm").kendoValidator({
+            rules: {
+                comboboxrequired: function (input) {
+                    if (input.is("[name='ComplaintTypeId'], [name='CompanyId'], [name='BranchId'],[name='DepartmentId']")) {
+                        var widget = input.data("kendoComboBox");
+                        return widget && widget.value() !== "";
+                    }
+                    return true;
+                }
+            },
+            messages: {
+                comboboxrequired: "This field is required"
+            }
+        });
+    });
+
+    function submitComplainReasonForm() {
+
+        var validator = $("#ComplainReasonForm").data("kendoValidator");
+        if (!validator.validate()) return;
+
+        var formData = $("#ComplainReasonForm").serializeArray();
+
+        var $btn = $("#btnSaveComplainReason");
+
+        //  Disable button + optional loading text
+        $btn.prop("disabled", true);
+        $btn.html('<i class="fa fa-spinner fa-spin me-1"></i> Saving...');
+
+        var isActive = $("#IsActive").is(":checked");
+        formData = formData.filter(f => f.name !== "IsActive");
+        formData.push({ name: "IsActive", value: isActive });
+
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "ComplainReason")',
+            type: 'POST',
+            data: $.param(formData),
+            success: function (response) {
+                if (response.success) {
+                    ComplainReasonWindow.close();
+                    $("#gridComplainReason").data("kendoGrid").dataSource.read();
+                    showToast("Saved successfully!", "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+            },
+            complete: function () {
+            // Enable button again (success OR error dono cases me)
+            $btn.prop("disabled", false);
+            $btn.html('<i class="fa-solid fa-floppy-disk me-1"></i>Save');
+        }
+        });
+    }
+</script>
+
+<style>
+    .toast-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+
+        .toast-message.error {
+            background-color: #dc3545 !important;
+            color: #fff !important;
+        }
+</style>

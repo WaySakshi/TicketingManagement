@@ -1,0 +1,60 @@
+﻿@{
+    Layout = null;
+}
+
+<div class="dashboard-wrapper d-flex flex-column justify-content-center align-items-center text-center p-4">
+
+    <div class="ticket-banner mb-5">
+        <div class="ticket-icon mb-3">
+            <i class="fa-solid fa-ticket fs-1"></i>
+        </div>
+
+        <h1 class="fw-bold display-5 mt-3">Ticketing Dashboard</h1>
+        <p class="lead opacity-75">
+            Create • Assign • Track • Resolve Support Tickets
+        </p>
+    </div>
+</div>
+
+<style>
+    .dashboard-wrapper {
+        min-height: 81vh;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dashboard-wrapper::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient( 90deg, rgba(0, 0, 0, 0.025) 0, rgba(0, 0, 0, 0.025) 1px, transparent 1px, transparent 8px );
+            opacity: 0.05;
+            z-index: 0;
+            animation: slow-move 40s linear infinite;
+        }
+
+    .ticket-banner {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        color: #0d47a1;
+    }
+
+    .ticket-icon i {
+        color: #0d47a1;
+        background: rgba(13, 71, 161, 0.1);
+        padding: 20px;
+        border-radius: 50%;
+    }
+
+    @@keyframes slow-move {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 100% 0;
+        }
+    }
+</style>

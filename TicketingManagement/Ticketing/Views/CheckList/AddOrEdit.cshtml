@@ -1,0 +1,221 @@
+﻿@using Kendo.Mvc.UI
+@using TicketingModel.CheckList
+@model TicketingModel.CheckList.CheckListViewModel
+
+<form id="CheckListForm">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <input type="hidden" name="CheckListId" id="CheckListId" value="@Model.Id" />
+    }
+
+    <!-- ================= Master Fields + Save Button (Ek Row) ================= -->
+    <div class="row align-items-end mb-3">
+
+        <!-- Name -->
+        <div class="col-md-4">
+            <label asp-for="Name" class="form-label">
+                Name<span class="asterisk_input ps-2"></span>
+            </label>
+            <input type="text"
+                   class="form-control"
+                   asp-for="Name"
+                   required />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <!-- Description -->
+        <div class="col-md-4">
+            <label asp-for="Description" class="form-label">Description</label>
+            <input type="text"
+                   class="form-control"
+                   asp-for="Description" />
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <!-- Is Mandatory + Save Button -->
+        <div class="col-md-4 d-flex align-items-center gap-3 mt-2">
+@*             <!-- Is Mandatory Checkbox -->
+            <div class="form-check mb-0">
+                <input type="hidden" name="IsMandatory" value="false" />
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="IsMandatory"
+                       name="IsMandatory"
+                       value="true"
+                       @(Model.IsMandatory ? "checked" : "") />
+                <label class="form-check-label" for="IsMandatory">Is Mandatory</label>
+            </div> *@
+
+            <!-- Save Button -->
+            <button type="button"
+                    class="btn btn-sm btn-primary ms-auto"
+                    onclick="submitCheckListForm()">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ================= Child Grid ================= -->
+    <div class="section-card">
+        <div class="section-header">Check List Items</div>
+        @Html.Hidden("CheckListJson")
+        @(Html.Kendo().Grid<CheckListChildViewModel>()
+                .Name("checkListChildGrid")
+                .Columns(columns =>
+                {
+                    columns.Bound(p => p.Id).Hidden();
+                    columns.Bound(p => p.CheckListId).Hidden();
+                    columns.Bound(p => p.Name)
+                    .Title("Name")
+                    .Width(300);
+@*                     columns.Bound(p => p.IsMandatory)
+                    .Title("Is Mandatory")
+                    .Width(120); *@
+                    columns.Bound(p => p.IsMandatory)
+                    .Title("Is Mandatory").Width(120)
+                    .ClientTemplate(
+                    "<input id='mandatory_#=Id#' type='checkbox' " +
+                    "#=IsMandatory?'checked':''# " +
+                    "onclick='setMandatoryValue(this)' />"
+                    );
+                    columns.Command(command =>
+                    {
+                        command.Destroy().Text("").HtmlAttributes(new
+                        {
+                            style = "min-width:0px;",
+                            onclick = "if(confirm('Are you sure?')){return true;}else{event.stopPropagation();event.preventDefault();};"
+                        });
+                    }).Width(60).Title("Action");
+                })
+                .ToolBar(t => t.Create())
+                .Editable(e => e
+                .Mode(GridEditMode.InCell)
+                .DisplayDeleteConfirmation(false)
+                .CreateAt(GridInsertRowPosition.Bottom))
+                .DataSource(ds => ds
+                .Ajax()
+                .Model(model =>
+                {
+                    model.Id(p => p.Id);
+                })
+                .Read(r => r.Action("GetCheckListChild", "CheckList")
+                .Data("function() { return { checkListId: $('#CheckListId').val() || 0 }; }"))
+                )
+                .HtmlAttributes(new { style = "width:100%" })
+                )
+    </div>
+
+</form>
+
+<style>
+    .text-danger {
+        color: #dc3545 !important;
+        font-size: 0.875rem;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        $("#CheckListForm").kendoValidator();
+    });
+
+    // function submitCheckListForm() {
+    //     var validator = $("#CheckListForm").data("kendoValidator");
+    //     if (!validator.validate()) return;
+
+    //     var formData = $("#CheckListForm").serializeArray();
+
+    //     var isMandatory = $("#IsMandatory").is(":checked");
+    //     formData = formData.filter(f => f.name !== "IsMandatory");
+    //     formData.push({ name: "IsMandatory", value: isMandatory });
+
+    //     $.ajax({
+    //         url: '@Url.Action("AddOrEdit", "CheckList")',
+    //         type: 'POST',
+    //         data: $.param(formData),
+    //         success: function (response) {
+    //             if (response.success) {
+    //                 CheckListWindow.close();
+    //                 $("#gridCheckList").data("kendoGrid").dataSource.read();
+    //                 showToast("Saved successfully!", "success");
+    //             } else {
+    //                 showToast(response.message || "Something went wrong!", "error");
+    //             }
+    //         },
+    //         error: function () {
+    //             showToast("Server error occurred!", "error");
+    //         }
+    //     });
+    // }
+
+
+        function submitCheckListForm() {
+        var validator = $("#CheckListForm").data("kendoValidator");
+        if (!validator.validate()) return;
+
+        // ── Parent data ──────────────────────────────────────────
+        var parentData = {
+            Id: parseInt($("input[name='Id']").val() || 0),
+            Name: $("input[name='Name']").val(),
+            Description: $("input[name='Description']").val(),
+            IsMandatory: false, // ya agar checkbox use kar rahe ho to: $("#IsMandatory").is(":checked")
+        };
+
+        // ── Child Grid data ──────────────────────────────────────
+        var grid = $("#checkListChildGrid").data("kendoGrid");
+
+        // Pehle current cell ka edit band karo (InCell mode ke liye)
+        //grid.saveChanges();
+
+        var childData = [];
+        var gridData = grid.dataSource.data();
+
+        $.each(gridData, function (i, item) {
+            // Sirf naye aur modified rows bhejo (destroyed rows skip)
+            if (!item.isNew() && item.dirty === false) {
+                // existing unchanged rows bhi include karo (update ke liye)
+            }
+            childData.push({
+                Id: item.Id || 0,
+                CheckListId: parentData.Id,
+                Name: item.Name,
+                IsMandatory: item.IsMandatory || false
+            });
+        });
+
+        parentData.Children = childData;
+
+        // ── AJAX call ────────────────────────────────────────────
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "CheckList")',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(parentData),
+            success: function (response) {
+                if (response.success) {
+                    CheckListWindow.close();
+                    $("#gridCheckList").data("kendoGrid").dataSource.read();
+                    showToast("Saved successfully!", "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+            }
+        });
+    }
+
+    //added by vms
+        function setMandatoryValue(checkbox) {
+        var grid = $("#checkListChildGrid").data("kendoGrid");
+
+        var row = $(checkbox).closest("tr");
+        var dataItem = grid.dataItem(row);
+
+        // Update model value
+        dataItem.set("IsMandatory", checkbox.checked);
+    }
+</script>

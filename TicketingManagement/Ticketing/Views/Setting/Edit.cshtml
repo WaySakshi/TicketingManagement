@@ -1,0 +1,197 @@
+﻿@model TicketingModel.Setting.SettingViewModel
+
+<div id="page-loader" style="
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(255,255,255,0.6);
+    display:none;
+    z-index:99999;
+    text-align:center;
+    padding-top:200px;
+">
+    <div class="spinner-border"></div>
+    <br />
+    <b>Please wait...</b>
+</div>
+
+<form id="frmSave">
+    <div class="row">
+        <div class="card-header text-center p-2 border-bottom-0 d-flex justify-content-between">
+            <h4 class="mb-0 p-1 bg-light rounded border text-center">Setting</h4>
+            <input asp-for="Id" hidden />
+        </div>
+
+        <!-- SKU Code -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="SKUCode" type="checkbox" class="custom-control-input" id="SKUCode">
+                <label class="custom-control-label" for="SKUCode">SKU Code</label>
+            </div>
+        </div>
+
+        <!-- Brand Name -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="BrandName" type="checkbox" class="custom-control-input" id="BrandName">
+                <label class="custom-control-label" for="BrandName">Brand Name</label>
+            </div>
+        </div>
+
+        <!-- SAP Code -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="SAPCode" type="checkbox" class="custom-control-input" id="SAPCode">
+                <label class="custom-control-label" for="SAPCode">SAP Code</label>
+            </div>
+        </div>
+
+        <!-- Material Detail -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="MaterialDetail" type="checkbox" class="custom-control-input" id="MaterialDetail">
+                <label class="custom-control-label" for="MaterialDetail">Material Detail</label>
+            </div>
+        </div>
+
+        <!-- MOU -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="MOU" type="checkbox" class="custom-control-input" id="MOU">
+                <label class="custom-control-label" for="MOU">MOU</label>
+            </div>
+        </div>
+
+        <!-- Size -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="Size" type="checkbox" class="custom-control-input" id="Size">
+                <label class="custom-control-label" for="Size">Size</label>
+            </div>
+        </div>
+
+        <!-- Quality -->
+        <div class="col-12 mb-2">
+            <div class="custom-control custom-checkbox primary-checkbox">
+                <input asp-for="Quality" type="checkbox" class="custom-control-input" id="Quality">
+                <label class="custom-control-label" for="Quality">Quality</label>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="col-12 mt-2">
+            <button type="button" class="btn btn-primary btn-sm w-auto" id="btnSave">Save</button>
+        </div>
+    </div>
+</form>
+
+<!-- Simple Toast (Top Right) -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 999999;">
+    <div id="simpleToast" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+        <div id="toastBody" class="toast-body text-white fw-bold">
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <environment names="Development,Staging,Production">
+        <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+        <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
+    </environment>
+
+    <style>
+        .spinner-border {
+            display: inline-block;
+            width: 3rem;
+            height: 3rem;
+            border: 0.3em solid #ccc;
+            border-top: 0.3em solid #007bff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @@keyframes spin {
+            100%
+
+        {
+            transform: rotate(360deg);
+        }
+
+        }
+    </style>
+    <script>
+
+        function ShowToast(message, type = "success") {
+            const toastEl = document.getElementById("simpleToast");
+            const toastBody = document.getElementById("toastBody");
+
+            toastBody.innerText = message;
+
+            // Reset colors
+            toastEl.classList.remove("bg-success", "bg-danger");
+
+            // Set new color
+            if (type === "success")
+                toastEl.classList.add("bg-success");
+            else
+                toastEl.classList.add("bg-danger");
+
+            // Show toast
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 3000,        // Auto hide after 3 seconds
+                animation: true,
+                autohide: true
+            });
+
+            toast.show();
+        }
+
+        function ShowError(msg) { ShowToast(msg, "error"); }
+        function ShowSuccessMsg(msg) { ShowToast(msg, "success"); }
+
+
+        // Handle TempData
+        var message = '@TempData["Message"]';
+        if (message && message.trim() !== "") ShowError(message);
+
+        var successMessage = '@TempData["SuccessMessage"]';
+        if (successMessage && successMessage.trim() !== "") ShowSuccessMsg(successMessage);
+
+
+        // AJAX save button
+        document.getElementById("btnSave").addEventListener("click", function () {
+
+            const loader = document.getElementById("page-loader");
+            loader.style.display = "block";
+
+            const form = document.getElementById("frmSave");
+            const formData = new FormData(form);
+
+            fetch('@Url.Action("Update", "Setting")', {
+                method: "POST",
+                body: formData,
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = "none";
+
+                if (data.success) {
+                    ShowSuccessMsg("Successfully Updated");
+                } else {
+                    ShowError("Failed to update!");
+                }
+            })
+            .catch(error => {
+                loader.style.display = "none";
+                ShowError("An error occurred!");
+                console.error(error);
+            });
+
+        });
+    </script>
+
+
+
+}

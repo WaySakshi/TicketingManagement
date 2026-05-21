@@ -1,0 +1,452 @@
+﻿@model TicketingModel.TicketDetails.TicketDetailsViewModel
+
+@using Kendo.Mvc.UI
+@using System.Security.Claims
+
+
+<script>
+        $(document).ready(function () {
+        var customerId = '@Model.CustomerId';
+
+        var combo = $("#CustomerId").data("kendoComboBox");
+
+        if (combo && customerId && parseInt(customerId) > 0) {
+            combo.value(customerId);
+            combo.readonly(true);   //  THIS makes it readonly
+            loadCustomerDetails(customerId);
+        }
+    });
+
+
+    function filtercomplaintype() {
+        return {
+            complaintypeid: $("#ComplaintTypeId").val(),
+            machineId: $("#MachineId").val(),
+        };
+    }
+
+    function filteritemtype() {
+        return {
+            machineId: $("#MachineId").val(),
+        };
+    }
+
+</script>
+
+<form id="TicketForm" enctype="multipart/form-data">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <!-- ================= MAIN DETAILS ================= -->
+    <div class="row">
+
+        <!-- COLUMN 1 -->
+        <div class="col-md-4">
+
+            <!-- Customer -->
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label for="CustomerId" class="form-label">@(ViewBag.UserTypeName == "Customer" ? "Your Name" : "Customer")</label>
+
+                @(Html.Kendo().ComboBox()
+                                .Name("CustomerId")   // ← now it's allowed
+                                .DataTextField("Name")
+                                .DataValueField("Id")
+                                .Placeholder("--select--")
+                                .Filter(FilterType.Contains)
+                                .AutoBind(false)
+                                .Value(Model.CustomerId > 0 ? Model.CustomerId.ToString() : "")
+                                .Events(e => e.Change("onCustomerChange"))
+                                .DataSource(source =>
+                                {
+                                    source.Ajax()
+                                    .PageSize(100)
+                                    .ServerOperation(true)
+                                    .Read(read => read.Action("GetCustomersDropdown", "User"));
+                                })
+                                )
+
+                <span asp-validation-for="CustomerId" class="text-danger small"></span>
+            </div>
+
+            <!-- Machine  -->
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label asp-for="MachineId" class="form-label">@(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine" :"Item")</label>
+                @(Html.Kendo().ComboBoxFor(m => m.MachineId)
+                                .DataTextField("Name")
+                                .DataValueField("Id")
+                                .Placeholder("--select--")
+                                .Filter(FilterType.Contains)
+                                .AutoBind(true)
+                                .DataSource(source =>
+                                {
+                                    source.Ajax()
+                                    .PageSize(100)
+                                    .ServerOperation(true)
+                                    .Read(read => read.Action("GetItem", "Item"));
+                                })
+                                )
+
+                <span asp-validation-for="MachineId" class="text-danger small"></span>
+            </div>
+            <!-- Machine Details Display (sirf show, save nahi) -->
+            @if (User.FindFirstValue("Tenant") != "Kapoor")
+            {
+                <div class="container-fluid mt-2 mb-3">
+                    <div class="accordion w-100" id="machineAccordion">
+
+                        <div class="accordion-item border-0 rounded-3 shadow-sm">
+
+                            <!-- Header -->
+                            <h2 class="accordion-header">
+                                <button class="accordion-button bg-light fw-semibold"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#collapseOne">
+                                    Machine Details
+                                </button>
+                            </h2>
+
+                            <!-- Body -->
+                            <div id="collapseOne" class="accordion-collapse collapse show">
+                                <div class="accordion-body bg-light rounded-bottom">
+
+                                    <!-- Horizontal Layout -->
+                                    <div class="d-flex flex-nowrap align-items-center gap-5 overflow-auto">
+
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-muted me-2">Department :</span>
+                                            <span id="disp_Department" class="fw-medium">Schmale</span>
+                                        </div>
+
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-muted me-2">Category :</span>
+                                            <span id="disp_Category" class="fw-medium">—</span>
+                                        </div>
+
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-muted me-2">Sub Category :</span>
+                                            <span id="disp_SubCategory" class="fw-medium">—</span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+
+
+
+        <!-- COLUMN 2 -->   
+        <div class="col-md-4">
+
+            <!-- Email -->
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" required autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <!-- Complaint Type -->
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label asp-for="ComplaintTypeId" class="form-label">Complaint Type</label>
+
+                @(Html.Kendo().ComboBoxFor(m => m.ComplaintTypeId)
+                                .DataTextField("Name")
+                                .DataValueField("Id")
+                                .Placeholder("--select--")
+                                .Filter(FilterType.Contains)
+                                .AutoBind(false)
+                                .CascadeFrom("MachineId")
+                                .DataSource(source =>
+                                {
+                                    source.Ajax()
+                                    .PageSize(100)
+                                    .ServerOperation(true)
+                                    .Read(read => read.Action("GetFilterComplaintTypesdropdown", "ComplaintType").Data("filteritemtype"));
+                                })
+                                )
+
+                <span asp-validation-for="ComplaintTypeId" class="text-danger small"></span>
+            </div>
+
+        </div>
+
+        <!-- COLUMN 3 -->
+        <div class="col-md-4">
+
+            <!-- Mobile -->
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label asp-for="Mobile" class="form-label">Mobile</label>
+                <input asp-for="Mobile" class="form-control" required autocomplete="off" />
+                <span asp-validation-for="Mobile" class="text-danger small"></span>
+            </div>
+
+            <!-- Complaint Reason -->
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label asp-for="ComplainReasonId" class="form-label">Complaint Reason</label>
+
+                @(Html.Kendo().ComboBoxFor(m => m.ComplainReasonId)
+                                .DataTextField("Desription")
+                                .DataValueField("Id")
+                                .Placeholder("--select--")
+                                .Filter(FilterType.Contains)
+                                .AutoBind(false)
+                                .CascadeFrom("ComplaintTypeId")
+                                .Template("#= Code # - #= Desription #")
+                                .DataSource(source =>
+                                {
+                                    source.Ajax()
+                                    .PageSize(100)
+                                    .ServerOperation(true)
+                                    .Read(read => read.Action("GetComplainReasonsDropdown", "ComplainReason").Data("filtercomplaintype"));
+                                })
+                                )
+
+                <span asp-validation-for="ComplainReasonId" class="text-danger small"></span>
+            </div>
+        </div>
+
+        @if (User.FindFirstValue("Tenant") == "BBINDIA")
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label asp-for="ProductSerialNumber" class="form-label">Serial Number</label>
+                        <input asp-for="ProductSerialNumber" class="form-control" autocomplete="off"/>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label asp-for="ProductInvoiceNumber" class="form-label">Invoice Number</label>
+                        <input asp-for="ProductInvoiceNumber" class="form-control" autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label asp-for="ProductInvoiceDate" class="form-label">Invoice Date</label>
+                        <input type="date" asp-for="ProductInvoiceDate" class="form-control" autocomplete="off" />
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- ================= ALTERNATE CONTACT SECTION ================= -->
+        <hr />
+        <h6 class="fw-bold text-secondary mb-3">Alternate Contact Details (Optional)</h6>
+
+        <div class="row">
+
+            <!-- Alternate Name -->
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label asp-for="AlternateName" class="form-label">Name</label>
+                    <input asp-for="AlternateName" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="AlternateName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Alternate Email -->
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label asp-for="AlternateEmail" class="form-label">Email</label>
+                    <input asp-for="AlternateEmail" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="AlternateEmail" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Alternate Mobile -->
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label asp-for="AlternateMobile" class="form-label">Mobile</label>
+                    <input asp-for="AlternateMobile" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="AlternateMobile" class="text-danger small"></span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DESCRIPTION (FULL WIDTH) -->
+        <div class="col-md-12">
+            <div class="mb-3">
+                <span class="asterisk_input ps-2"></span>
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"
+                          required></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <!-- COLUMN 3 -->
+        <div class="col-md-12">
+
+            <!-- Image Upload -->
+            <div class="mb-3">
+                <label class="form-label">Upload Images</label>
+                <input type="file"
+                       name="TicketImages"
+                       class="form-control"
+                       accept="image/*"
+                       multiple />
+                <small class="text-muted">Multiple images allowed</small>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="text-end mt-3">
+        <button type="button"
+                id="btnSaveTicket"
+                class="btn btn-sm btn-primary"
+                onclick="submitTicketForm()">
+            <span class="btn-text">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save
+            </span>
+            <span class="btn-loader d-none">
+                <i class="fa fa-spinner fa-spin me-1"></i> Saving...
+            </span>
+        </button>
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .text-danger {
+            color: #dc3545 !important;
+            font-size: 0.875rem;
+        }
+
+        .btn-loader {
+            display: inline-flex;
+            align-items: center;
+        }
+    </style>
+}
+
+<script>
+
+
+    $(document).ready(function () {
+        $("#TicketForm").kendoValidator({
+
+            rules: {
+                comboboxrequired: function (input) {
+                    console.log(input)
+
+                    if (input.is("[name='ComplaintTypeId'], [name='CustomerId'],[name='ComplainReasonId'],[name='MachineId']")) {
+                        var widget = input.data("kendoComboBox");
+                        return widget && widget.value() !== "";
+                    }
+                    return true;
+                }
+            },
+            messages: {
+                comboboxrequired: "This field is required"
+            }
+        });
+    });
+
+
+    function submitTicketForm() {
+        var validator = $("#TicketForm").data("kendoValidator");
+        if (!validator.validate()) return;
+
+        var $btn = $("#btnSaveTicket");
+
+        // 🔒 Disable button + show loader
+        $btn.prop("disabled", true);
+        $btn.find(".btn-text").addClass("d-none");
+        $btn.find(".btn-loader").removeClass("d-none");
+
+        var form = document.getElementById("TicketForm");
+        var formData = new FormData(form);
+
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "TicketDetails")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                if (response.success) {
+                    if (typeof TicketWindow !== "undefined") {
+                        TicketWindow.close();
+                    }
+
+                    if ($("#gridTicket").length) {
+                        $("#gridTicket").data("kendoGrid").dataSource.read();
+                    }
+
+                    showToast("Ticket saved successfully!", "success");
+
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                    resetSubmitButton();
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+                resetSubmitButton();
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        debugger;
+        $("#MachineId").data("kendoComboBox").bind("change", function() {
+            onMachineChange();
+        });
+    });
+
+    function onMachineChange() {
+        var combo = $("#MachineId").data("kendoComboBox");
+        var machineId = combo.value();
+
+        // Clear card agar selection hata di
+        if (!machineId) {
+            $("#machineDetailsCard").addClass("d-none");
+            return;
+        }
+
+        // AJAX se details fetch karo
+        $.ajax({
+            url: '@Url.Action("GetMachineDetails", "TicketDetails")',
+            type: 'GET',
+            data: { id: machineId },
+            success: function (data) {
+                console.log(data)
+                if (data) {
+                    $("#disp_Category").text(data.CategoryName || "—");
+                    $("#disp_SubCategory").text(data.SubCategoryName || "—");
+                    $("#disp_Department").text(data.DepartmentName || "—");
+                    // $("#disp_SerialNumber").text(data.serialNumber || "—");
+                    // $("#disp_InvoiceNumber").text(data.invoiceNumber || "—");
+                    $("#machineDetailsCard").removeClass("d-none");
+                }
+            },
+            error: function () {
+                $("#machineDetailsCard").addClass("d-none");
+            }
+        });
+    }
+</script>

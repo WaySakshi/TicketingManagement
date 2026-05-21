@@ -1,0 +1,25 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.TicketDetails.EngineerDto
+@(Html.Kendo().MultiColumnComboBoxFor(m => m)
+    .DataTextField("Name")
+    .DataValueField("Id")
+    .Placeholder("Select Engineer")
+    .FilterFields(new string[] { "Name", "PhoneNo", "Email" })
+    .Events(e => e.Change("onEngineerChange"))
+    .Filter("contains")
+    .MinLength(1)
+    .Columns(columns =>
+    {
+        columns.Add().Field("Name").Title("Name").Width("200px");
+        columns.Add().Field("PhoneNo").Title("PhoneNo").Width("150px");
+        columns.Add().Field("Email").Title("Email").Width("200px");
+    })
+    .DataSource(source =>
+    {
+        source.Custom().Transport(transport => transport.Read("GetAllEngineers", "TicketDetails"));
+    })
+    .Virtual(v => v.ValueMapper("valueMapper"))
+)
+
+
+

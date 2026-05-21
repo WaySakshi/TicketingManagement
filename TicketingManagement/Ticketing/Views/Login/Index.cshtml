@@ -1,0 +1,355 @@
+﻿@model TicketingModel.Login.LoginViewModel
+@using System.Security.Claims
+@using TicketingUtility.UrlHelper
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Ticketing System</title>
+
+    <!-- Bootstrap 4 -->
+    <link rel="stylesheet"
+          href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* ===== BACKGROUND SLIDER ===== */
+        .bg-slider {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+        }
+
+            .bg-slider .carousel-item {
+                height: 100vh;
+                background-size: cover;
+                background-position: center;
+                animation: zoomEffect 8s ease-in-out infinite;
+            }
+
+        .login-button {
+            transition: all 0.3s ease;
+        }
+
+            .login-button:hover {
+                transform: scale(1.05);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+                background: rgba(142, 97, 191, 0.91);
+            }
+
+
+        /* LOGIN BOX ANIMATION */
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 35px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+            /* initial state */
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            /* animation */
+            animation: loginFadeUp 1s ease-out forwards;
+        }
+
+        /* Entrance animation */
+        @@keyframes loginFadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Hover effect */
+        .login-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            transition: all 0.4s ease;
+        }
+
+
+        @@keyframes zoomEffect {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.1);
+            }
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient( rgba(0,0,0,0.55), rgba(0,0,0,0.75) );
+            z-index: 0;
+        }
+
+        /* ===== LOGIN BOX ===== */
+        .login-wrapper {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        .login-box {
+            width: 380px;
+            padding: 35px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 20px 50px rgba(0,0,0,.3);
+            animation: fadeUp 1s ease;
+        }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-logo {
+            width: 170px;
+            margin-bottom: 15px;
+        }
+
+        .login-title {
+            font-weight: 700;
+            color: #6a37bb;
+        }
+
+        .login-btn {
+            background: linear-gradient(to right, rgb(91, 37, 185), rgba(142, 97, 191, 0.91));
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 25px;
+        }
+
+            .login-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0,0,0,.25);
+                background: rgba(142, 97, 191, 0.91);
+            }
+
+        /* ===== SLIDER TEXT ===== */
+        .bg-text {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            color: #fff;
+            max-width: 500px;
+            z-index: 1;
+            animation: fadeUp 1.5s ease;
+        }
+        /* LOGIN BOX TRANSITION */
+        .login-box {
+            width: 380px;
+            padding: 35px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 20px 50px rgba(0,0,0,.3);
+            /* animation */
+            animation: loginEnter 1s ease-out forwards;
+        }
+
+        /* entrance animation */
+        @@keyframes loginEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* hover effect */
+        .login-box:hover {
+            transform: translateY(-4px);
+            transition: all 0.4s ease;
+        }
+
+        .login-btn {
+            transition: all 0.4s ease;
+        }
+
+            .login-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+                background: rgba(142, 97, 191, 0.91);
+            }
+
+        .btn-block {
+            display: block;
+            width: 37%;
+            /* max-width: 72%; */
+            display: inline-block;
+        }
+        /* Full page center */
+        
+
+        /* Login box */
+        
+
+        /* Mobile optimization */
+        @@media (max-width: 576px) {
+            .login-box
+
+        {
+            max-width: 100%;
+            padding: 20px 16px;
+        }
+
+
+        .login-box {
+            width: 100%;
+            max-width: 360px; /* desktop size */
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+            /* This centers the box perfectly on any screen size */
+            .login-container {
+                display: flex;
+                justify-content: center; /* Centers horizontally */
+                align-items: center; /* Centers vertically */
+                min-height: 100vh; /* Uses 100% of the mobile screen height */
+                padding: 15px; /* Safe gap for very small phones */
+                box-sizing: border-box;
+            }
+
+            .login-card {
+                background: #ffffff;
+                padding: 40px 30px;
+                border-radius: 20px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                /* RESPONSIVE SIZE */
+                width: 100%; /* Fills the screen on mobile */
+                max-width: 450px; /* Stays large but contained on desktop */
+
+                box-sizing: border-box; /* Essential: keeps padding inside the box */
+            }
+                /* Ensure images/logos don't overflow on mobile */
+                .login-card img {
+                    max-width: 100%;
+                    height: auto;
+                }
+          
+
+        }
+        @@media (max-width: 576px) {
+            .login-wrapper
+
+        {
+            min-height: 78vh!important;
+            height:78px!important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 16px !important;
+            position:relative;
+        }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== BACKGROUND SLIDER ===== -->
+    <div id="bgCarousel" class="carousel slide carousel-fade bg-slider" data-ride="carousel" data-interval="5000">
+        <div class="carousel-inner">
+            <div class="carousel-item active"
+                 style="background-image:url('/Images/ticket-2.png')">
+            </div>
+            <div class="carousel-item"
+                 style="background-image:url('/Images/complain.png')">
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay"></div>
+
+    <!-- ===== BACKGROUND TEXT ===== -->
+    <div class="bg-text">
+        <h2>Ticket & Complaint Management</h2>
+        <p>Create � Assign � Track � Resolve issues efficiently with a centralized platform.</p>
+    </div>
+
+    <!-- ===== LOGIN BOX ===== -->
+    <div class="login-wrapper">
+        <div class="login-box text-center">
+            @if (User.FindFirstValue("Tenant") == "BBINDIA" && ViewBag.LogoPath != null)
+            {
+                <img src="@ViewBag.LogoPath" alt="company-logo" class="login-logo" style="width:55%;" />
+            }
+            else if (ViewBag.LogoPath != null)
+            {
+                <img src="@ViewBag.LogoPath" alt="company-logo" class="login-logo" />
+            }
+            
+            <h4 class="login-title mb-3">Login</h4>
+            <form method="post" action="@Url.TenantAction("Index","Login")">
+                <span asp-validation-for="UserName" class="text-danger" style="font-size: .85rem;"></span>
+                <div class="form-group text-left">
+                    <label>User Name / Mobile</label>
+                    <input asp-for="UserName" class="form-control" required autocomplete="off"/>
+                </div>
+
+                <div class="form-group text-left position-relative">
+                    <label>Password</label>
+                    <input asp-for="Password" type="password" class="form-control" id="pwd" required  autocomplete="off"/>
+                    <i class="fa fa-eye-slash position-absolute"
+                       id="togglePwd"
+                       style="right:12px;top:38px;cursor:pointer"></i>
+                </div>
+                <div class="form-check text-left mb-3">
+                    <input asp-for="RememberMe" class="form-check-input">
+                    <label class="form-check-label">Remember me</label>
+                </div>
+
+                <button class="btn btn-block login-btn">Login</button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+    <script>
+        $('#togglePwd').click(function () {
+            let input = $('#pwd');
+            $(this).toggleClass('fa-eye fa-eye-slash');
+            input.attr('type', input.attr('type') === 'password' ? 'text' : 'password');
+        });
+    </script>
+
+</body>
+</html>

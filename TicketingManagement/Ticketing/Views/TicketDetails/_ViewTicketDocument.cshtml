@@ -1,0 +1,42 @@
+﻿@using TicketingModel.TicketDetails 
+@model List<TicketDocumentViewModel> 
+
+<table class="table table-bordered table-striped"> 
+    <thead> <tr> 
+        <th>File Name</th> 
+        @* <th>Uploaded On</th> *@ 
+        <th class="text-center">Action</th> 
+    </tr> 
+    </thead> 
+    <tbody> 
+        @if (Model.Any()) 
+        { 
+            foreach (var doc in Model) 
+            { 
+                <tr> 
+                    <td>@doc.Name</td> 
+                    @* <td>@doc.UploadedOn.ToString("dd/MM/yyyy")</td> *@ 
+                    <td class="text-center"> <a href="@Url.Content(doc.FilePath)" target="_blank" class="btn btn-sm btn-success" title="Download"> <i class="fa fa-eye"></i> </a> </td> 
+                </tr> 
+            } 
+        } 
+        else 
+        { 
+            <tr>
+                <td colspan="3" class="text-center text-muted"> No documents found </td>
+             </tr> 
+        } 
+</tbody>
+</table>
+
+    
+
+
+
+
+
+
+
+
+
+

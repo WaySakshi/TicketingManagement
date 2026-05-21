@@ -1,0 +1,120 @@
+﻿@using Kendo.Mvc.UI
+@using TicketingModel.Holiday
+@model HolidayMasterViewModels
+@{
+    ViewData["Title"] = "Edit Holiday";
+}
+<form class="row" asp-action="Edit" asp-controller="Holiday" method="post" id="frmSave">
+    <div class="col-12 ">
+        <ul class="list-inline _headDesign py-1 _borderBottomDashed d-flex justify-content-between themeBg">
+            <li class="list-inline-item">
+                <h4 class="_PageHead"></h4>
+            </li>
+            <li class="list-inline-item text-end text-end align-self-center">
+                <button class="btn-success" type="submit" data-tilt>
+                    Submit
+                    <i class="icofont-cloud-upload float-start mt-1 me-1"></i>
+                </button>
+            </li>
+        </ul>
+    </div>
+    <input type="hidden" asp-for="Id" />
+
+    <!-- Start Date -->
+    <div class="col-md-2 position-relative">
+        <span class="astric">*</span>
+        <label class="form-label">Start Date</label>
+        <input asp-for="StartDate" class="form-control" type="date" id="StartDate" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+
+    <!-- End Date -->
+    <div class="col-md-2 position-relative">
+        <span class="astric">*</span>
+        <label class="form-label">End Date</label>
+        <input asp-for="EndDate" class="form-control" type="date" id="EndDate" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+    <!-- Total Days (readonly) -->
+    <div class="col-md-2 position-relative">
+        <label class="form-label">Total Days</label>
+        <input asp-for="TotalDays" class="form-control" readonly id="TotalDays" />
+    </div>
+    <!-- Holiday Name -->
+    <div class="col-md-3 position-relative">
+        <span class="astric">*</span>
+        <label class="form-label">Holiday Name</label>
+        <input asp-for="HolidayName" class="form-control" />
+        <span asp-validation-for="HolidayName" class="text-danger"></span>
+    </div>
+
+    <!-- Recurring & Paid -->
+    <div class="col-12 col-sm-6 col-md-2 mb-2 align-self-end">
+        <div class="form-check mt-2">
+            <input asp-for="IsRecurringYearly" type="checkbox" class="form-check-input" />
+            <label asp-for="IsRecurringYearly" class="form-check-label">Recurring</label>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-md-1 mb-2 align-self-end">
+        <div class="form-check mt-2">
+            <input asp-for="IsPaid" type="checkbox" class="form-check-input" />
+            <label asp-for="IsPaid" class="form-check-label">Paid</label>
+        </div>
+    </div>
+@* 
+    <!-- Department -->
+    <div class="col-12 col-sm-6 col-md-3 mb-2 position-relative">
+        <label class="form-label">Departments</label>
+        @(Html.Kendo().MultiSelectFor(m => m.DepartmentIds)
+            .DataTextField("Name")
+            .DataValueField("Id")
+            .Placeholder("--select departments--")
+            .AutoBind(true)
+            .Filter(FilterType.Contains)
+            .DataSource(source => {
+                source.Ajax()
+                    .Read(read => read
+                        .Action("GetDepartmentsdropdown", "Department"));
+            })
+        )
+    </div>
+ *@
+
+
+</form>
+
+@section Scripts {
+    <environment names="Development,Staging,Production">
+        <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+
+        <script>
+            // Auto-calculate total days for edit
+            function calculateTotalDays() {
+                var start = $('#StartDate').val();
+                var end = $('#EndDate').val();
+
+                if (start && end) {
+                    var startDate = new Date(start);
+                    var endDate = new Date(end);
+
+                    if (endDate >= startDate) {
+                        var diffTime = Math.abs(endDate - startDate);
+                        var diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // include both start & end
+                        $('#TotalDays').val(diffDays);
+                    } else {
+                        $('#TotalDays').val('');
+                    }
+                }
+            }
+
+            $('#StartDate, #EndDate').change(function () {
+                calculateTotalDays();
+            });
+
+            $(document).ready(function () {
+                calculateTotalDays();
+            });
+        </script>
+    </environment>
+}

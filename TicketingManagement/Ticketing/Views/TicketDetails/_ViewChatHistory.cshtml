@@ -1,0 +1,435 @@
+﻿@using Kendo.Mvc.UI
+@using TicketingModel.TicketDetails
+
+@{
+    var userType = ViewBag.UserTypeName as string ?? "";
+}
+
+<div class="modal fade" id="replyHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="border-radius:16px; border:none; box-shadow:0px 12px 40px rgba(0,0,0,0.2);">
+            <input type="hidden" id="TicketNumberId" />
+
+            <!-- Header -->
+            <div class="modal-header" style="background:linear-gradient(135deg,#0e2b54,#6f42c1); color:white; border-radius:16px 16px 0 0; padding:20px 25px;">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-comments me-2"></i> Reply History
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter:invert(1);"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body p-4" style="max-height:75vh; overflow-y:auto;">
+
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-3" id="replyTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active fw-semibold"
+                                data-bs-toggle="tab"
+                                data-bs-target="#publicTab">
+                            <i class="fa-solid fa-user me-1"></i> Customer Chat
+                        </button>
+                    </li>
+                    @if (userType == "Admin" || userType == "Service Engineer")
+                    {
+                        <li class="nav-item">
+                            <button class="nav-link fw-semibold"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#internalTab">
+                                <i class="fa-solid fa-lock me-1"></i> Internal Chat
+                            </button>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+
+                    <!-- Customer Chat -->
+                    <div class="tab-pane fade show active" id="publicTab">
+                        <textarea id="remarksIdPublic" maxlength="1000"
+                                  class="form-control mb-3"
+                                  placeholder="Write your reply..."
+                                  style="min-height:90px; border-radius:10px; border:1px solid #ddd; padding:12px 14px;"></textarea>
+
+                        <div class="mb-3">
+                            <label class="fw-bold mb-1"><i class="fa-solid fa-paperclip me-1"></i> Upload File:</label>
+                            @(Html.Kendo().Upload()
+                                                        .Name("ComplaintImageLogosPublic")
+                                                        .Multiple(true)
+                                                        .Messages(m => m.Select("Click to Upload"))
+                                                        .HtmlAttributes(new { accept = ".jpg,.jpeg,.png,.gif,.bmp,.pdf" })
+                                                        .Validation(v => v.AllowedExtensions(new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf" }))
+                                                        )
+                        </div>
+
+                        @(Html.Kendo().Grid<ListTicketLogViewModel>()
+                                                .Name("TicketLogGridCustomer")
+                                                .Columns(columns =>
+                                                {
+                                                    columns.Bound(p => p.Id).Hidden();
+                                                    columns.Bound(p => p.CreatedOn).Title("Date")
+                                                    .ClientTemplate("#= kendo.toString(kendo.parseDate(CreatedOn),'dd-MM-yyyy') #")
+                                                    .Width(120);
+                                                    columns.Bound(p => p.CreatedOn).Title("Time")
+                                                    .ClientTemplate("#= kendo.toString(kendo.parseDate(CreatedOn),'HH:mm') #")
+                                                    .Width(90);
+                                                    columns.Bound(p => p.CommentedBy).Title("By").Width(150);
+                                                    columns.Bound(p => p.CommentAndReolay).Title("Reply");
+                                                    columns.Command(command =>
+                                                    {
+                                                        command.Custom("ViewImage").Text("View Image")
+                                                    .HtmlAttributes(new { @class = "btn btn-sm btn-info" })
+                                                    .Click("onViewImageClickTicket");
+                                                    }).Title("Action").Width(120);
+                                                })
+                                                .Scrollable(scroll => scroll.Height("300px"))
+                                                .HtmlAttributes(new { style = "border-radius:14px; overflow:hidden; box-shadow:0px 4px 18px rgba(0,0,0,0.08);" })
+                                                .DataSource(ds => ds.Ajax().PageSize(10)
+                                                .Read(r => r.Action("GetTicketLog", "TicketDetails")
+                                                .Data("getCustomerChatId")))
+                                                )
+                    </div>
+
+                    <!-- Internal Chat - sirf Admin aur Service Engineer -->
+                    @if (userType == "Admin" || userType == "Service Engineer")
+                    {
+                        <div class="tab-pane fade" id="internalTab">
+                            <textarea id="remarksIdInternal" maxlength="1000"
+                                  class="form-control mb-3"
+                                  placeholder="Write your internal note..."
+                                  style="min-height:90px; border-radius:10px; border:1px solid #ddd; padding:12px 14px;"></textarea>
+
+                            <div class="mb-3">
+                                <label class="fw-bold mb-1"><i class="fa-solid fa-paperclip me-1"></i> Upload File:</label>
+                                @(Html.Kendo().Upload()
+                                                            .Name("ComplaintImageLogosInternal")
+                                                            .Multiple(true)
+                                                            .Messages(m => m.Select("Click to Upload"))
+                                                            .HtmlAttributes(new { accept = ".jpg,.jpeg,.png,.gif,.bmp,.pdf" })
+                                                            .Validation(v => v.AllowedExtensions(new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf" }))
+                                                            )
+                            </div>
+
+                            @(Html.Kendo().Grid<ListTicketLogViewModel>()
+                                                    .Name("TicketLogGridInternal")
+                                                    .Columns(columns =>
+                                                    {
+                                                        columns.Bound(p => p.Id).Hidden();
+                                                        columns.Bound(p => p.CreatedOn).Title("Date")
+                                                    .ClientTemplate("#= kendo.toString(kendo.parseDate(CreatedOn),'dd-MM-yyyy') #")
+                                                    .Width(120);
+                                                        columns.Bound(p => p.CreatedOn).Title("Time")
+                                                    .ClientTemplate("#= kendo.toString(kendo.parseDate(CreatedOn),'HH:mm') #")
+                                                    .Width(90);
+                                                        columns.Bound(p => p.CommentedBy).Title("By").Width(150);
+                                                        columns.Bound(p => p.CommentAndReolay).Title("Reply");
+                                                        columns.Command(command =>
+                                                    {
+                                                        command.Custom("ViewImage").Text("View Image")
+                                                    .HtmlAttributes(new { @class = "btn btn-sm btn-info" })
+                                                    .Click("onViewImageClickTicketInternal");
+                                                    }).Title("Action").Width(120);
+
+
+
+                                                    })
+                                                         
+                                                    .Scrollable(scroll => scroll.Height("300px"))
+                                                    .HtmlAttributes(new { style = "border-radius:14px; overflow:hidden; box-shadow:0px 4px 18px rgba(0,0,0,0.08);" })
+                                                    .DataSource(ds => ds.Ajax().PageSize(10)
+                                                    .Read(r => r.Action("GetTicketLog", "TicketDetails")
+                                                    .Data("getInternalChatId")))
+                                                    )
+                    </div>
+                                        }
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer" style="border-top:1px solid #eee; padding:15px 25px;">
+                <button class="btn btn-primary px-4 fw-semibold" onclick="sendTicketReply()">
+                    <i class="fa-solid fa-paper-plane me-1"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var currentTicketId = 0;
+
+    function getCustomerChatId() {
+        return { Id: currentTicketId, isPrivate: false };
+    }
+
+    function getInternalChatId() {
+        return { Id: currentTicketId, isPrivate: true };
+    }
+
+    function onViewHistory(e) {
+        e.preventDefault();
+        var grid = $("#gridTicket").data("kendoGrid");
+        var dataItem = grid.dataItem($(e.currentTarget).closest("tr"));
+
+        currentTicketId = dataItem.Id;
+        $("#TicketNumberId").val(dataItem.Id);
+
+        var custGrid = $("#TicketLogGridCustomer").data("kendoGrid");
+        var intGrid = $("#TicketLogGridInternal").data("kendoGrid");
+        if (custGrid) custGrid.dataSource.read();
+        if (intGrid) intGrid.dataSource.read();
+
+        var modal = new bootstrap.Modal(document.getElementById('replyHistoryModal'));
+        modal.show();
+    }
+
+    function sendTicketReply() {
+        var activeTab = $(".tab-pane.show.active").attr("id");
+        var isCustomer = activeTab === "publicTab";
+
+        var remark = isCustomer
+            ? $("#remarksIdPublic").val()
+            : $("#remarksIdInternal").val();
+
+        if (!remark || remark.trim() === "") {
+            showChatToast("Please write a reply first!", "error");
+            return;
+        }
+
+        var uploadWidget = isCustomer
+            ? $("#ComplaintImageLogosPublic").data("kendoUpload")
+            : $("#ComplaintImageLogosInternal").data("kendoUpload");
+
+        var files = [];
+        if (uploadWidget) {
+            var kendoFiles = uploadWidget.getFiles();
+            if (kendoFiles && kendoFiles.length > 0) {
+                files = kendoFiles;
+            } else {
+                var fileInput = uploadWidget.element[0];
+                if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                    for (var i = 0; i < fileInput.files.length; i++) {
+                        files.push({ rawFile: fileInput.files[i] });
+                    }
+                }
+            }
+        }
+
+        var formData = new FormData();
+        formData.append("TicketId", currentTicketId);
+
+        if (isCustomer) {
+            formData.append("CommentAndReolay", remark);
+        } else {
+            formData.append("CommentAndReolayInternal", remark);
+        }
+
+        files.forEach(function (f) {
+            formData.append("ComplaintImageLogo", f.rawFile);
+        });
+
+        $.ajax({
+            url: '@Url.Action("CreateTicketLog", "TicketDetails")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                console.log(response);  
+                if (response.success) {
+                    showToast("Reply sent successfully!", "success");
+                    $("#remarksIdPublic").val("");
+                    $("#remarksIdInternal").val("");
+                    if (isCustomer) {
+                        $("#ComplaintImageLogosPublic").data("kendoUpload").clearAllFiles();
+                        $("#TicketLogGridCustomer").data("kendoGrid").dataSource.read();
+                    } else {
+                        $("#ComplaintImageLogosInternal").data("kendoUpload").clearAllFiles();
+                        $("#TicketLogGridInternal").data("kendoGrid").dataSource.read();
+                    }
+                } else {
+                    showToast(response.message, "error");
+                }
+            },
+            error: function () {
+                showToast("Error sending reply!", "error");
+            }
+        });
+    }
+
+      function onViewImageClickTicket(e) {
+        e.preventDefault();
+        var dataItem = $("#TicketLogGridCustomer")
+            .data("kendoGrid")
+            .dataItem($(e.currentTarget).closest("tr"));
+
+        $.ajax({
+            url: '@Url.Action("GetTicketLogImages", "TicketDetails")',
+            data: { id: dataItem.Id },
+            success: function (images) {
+                if (!images || images.length === 0) {
+                    showChatToast("No images found.", "error");
+                    return;
+                }
+
+                var html = '<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:20px; min-height:400px;">';
+                    images.forEach(function (img) {
+                    var url = img.ServerPath + '/' + img.UniqueName + img.Extention;
+                    html += '<img src="' + url + '" style="width:100%; max-height:420px; object-fit:contain; cursor:pointer; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.2);" onclick="window.open(this.src,\'_blank\')"/>';
+                    });
+                    html += '</div>';
+
+                var win = $("<div>").kendoWindow({
+                    title: "Images",
+                    modal: true,
+                    width: "700px",  
+                    height: "500px",  
+                    position: {
+                        top: "50%",
+                        left: "50%"
+                    }
+                }).data("kendoWindow");
+                win.content(html).center().open();  
+            }
+        });
+    }
+
+
+    function onViewImageClickTicketInternal(e) {
+        e.preventDefault();
+        var dataItem = $("#TicketLogGridInternal")
+            .data("kendoGrid")
+            .dataItem($(e.currentTarget).closest("tr"));
+
+        $.ajax({
+            url: '@Url.Action("GetTicketLogImages", "TicketDetails")',
+            data: { id: dataItem.Id },
+            success: function (images) {
+                if (!images || images.length === 0) {
+                    showChatToast("No images found.", "error");
+                    return;
+                }
+                var html = '<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:20px; min-height:400px;">';
+                images.forEach(function (img) {
+                    var url = img.ServerPath + '/' + img.UniqueName + img.Extention;
+                    html += '<img src="' + url + '" style="width:100%; max-height:420px; object-fit:contain; cursor:pointer; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.2);" onclick="window.open(this.src,\'_blank\')"/>';
+                });
+                html += '</div>';
+
+                var win = $("<div>").kendoWindow({
+                    title: "Images",
+                    modal: true,
+                    width: "700px",
+                    height: "500px"
+                }).data("kendoWindow");
+                win.content(html).center().open();
+            }
+        });
+    }
+
+        function showChatToast(message, type) {
+        var bgColor = type === "error" ? "#dc3545" : "#002d62";
+        var toast = $('<div style="position:fixed;top:20px;right:20px;background:' + bgColor + ';color:white;padding:10px 20px;border-radius:5px;z-index:99999;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,0.2);">' + message + '</div>');
+        $("body").append(toast);
+        setTimeout(function() {
+            toast.fadeOut(600, function() { $(this).remove(); });
+        }, 3000);
+    }
+</script>
+
+<style>
+    #replyHistoryModal .modal-content {
+        border-radius: 16px !important;
+    }
+
+    #replyTabs {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+    }
+
+        #replyTabs .nav-item {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        #replyTabs .nav-link {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            font-weight: 600;
+            padding: 10px 20px;
+            color: #555;
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 8px 8px 0 0;
+        }
+
+            #replyTabs .nav-link.active {
+                color: #6f42c1 !important;
+                border-bottom: 2px solid #1a4a8a !important;
+                background: transparent !important;
+            }
+
+            #replyTabs .nav-link:hover {
+                color: #1a4a8a;
+                background: #f0f7ff;
+                display: block !important;
+            }
+
+            #replyTabs .nav-link:not(.active) {
+                color: #555 !important;
+                opacity: 1 !important;
+                background: #f8f9fa !important;
+                border: 1px solid #dee2e6 !important;
+                border-bottom: none !important;
+            }
+
+
+
+    #TicketLogGridCustomer .k-grid-content,
+    #TicketLogGridInternal .k-grid-content {
+        max-height: 250px !important;
+        overflow-y: auto !important;
+    }
+
+    #replyHistoryModal .modal-body {
+        overflow-y: hidden !important;
+    }
+
+    #TicketLogGridCustomer .k-grid-content tr:nth-child(odd),
+    #TicketLogGridInternal .k-grid-content tr:nth-child(odd) {
+        background: #f0f7ff !important;
+    }
+
+    #TicketLogGridCustomer .k-grid-content tr:nth-child(even),
+    #TicketLogGridInternal .k-grid-content tr:nth-child(even) {
+        background: #ffffff !important;
+    }
+
+    #TicketLogGridCustomer .k-grid-content tr:hover,
+    #TicketLogGridInternal .k-grid-content tr:hover {
+        background: #ddeeff !important;
+    }
+
+    #TicketLogGridCustomer .k-grid-content td,
+    #TicketLogGridInternal .k-grid-content td {
+        color: #333 !important;
+        padding: 10px 12px !important;
+        font-size: 13px;
+    }
+
+    #TicketLogGridCustomer .k-grid-header th,
+    #TicketLogGridInternal .k-grid-header th {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        font-size: 12px;
+    }
+
+    #TicketLogGridCustomer .k-grid-header,
+    #TicketLogGridInternal .k-grid-header {
+        background: #6f42c1 !important;
+    }
+</style>

@@ -1,0 +1,457 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@using TicketingBusiness.CompanyService
+@using TicketingBusiness.UserService
+@using TicketingUtility.UrlHelper
+@inject IHttpContextAccessor HttpContextAccessor
+@using Microsoft.AspNetCore.Http
+@inject IUserService _userService
+@inject ICompanyService _companyService;
+
+@{
+    var userID = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
+    var userTypes = await _userService.GetAllUserType();
+    var userDetails = await _userService.GetByIdAsync(userID);
+    var userType = User.FindFirst("UserType")?.Value;
+    var company = await _companyService.GetAsync();
+}
+
+@functions {
+    string Active(string page) => ViewData["ActivePage"]?.ToString() == page ? "active" : "";
+
+    string GetTenant()
+    {
+        return HttpContextAccessor.HttpContext?.Request.RouteValues["tenant"]?.ToString()?.ToLower() ?? "";
+    }
+
+    bool Allow(string tenant, params string[] allowedTenants)
+    {
+        if (allowedTenants == null || allowedTenants.Length == 0)
+            return true;
+
+        return allowedTenants
+               .Select(x => x.ToLower())
+               .Contains(tenant.ToLower());
+    }
+}
+
+@{
+    var tenant = GetTenant().ToLower();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ticketing</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Kendo UI -->
+    <link href="https://cdn.kendostatic.com/2025.3.1002/styles/kendo.bootstrap-v5.min.css" rel="stylesheet" />
+    <link rel="stylesheet"
+          href="https://unpkg.com/@@progress/kendo-theme-default@12.2.3/dist/default-main.css" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Barcode.styles.css" asp-append-version="true" />
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Kendo JS -->
+    <script src="https://unpkg.com/jszip/dist/jszip.min.js"></script>
+    <script src="https://cdn.kendostatic.com/2025.3.1002/js/kendo.all.min.js"></script>
+    <script src="https://cdn.kendostatic.com/2025.3.1002/js/kendo.aspnetmvc.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2024.1.319/js/kendo.validator.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    <link href="~/css/item/index.css" rel="stylesheet" />
+    <!-- jQuery validation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+</head>
+
+<!-- Logout Confirmation Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 shadow">
+            <div class="modal-body text-center p-4">
+
+                <!-- Icon -->
+                <div class="mb-3">
+                    <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex align-items-center justify-content-center"
+                         style="width:70px; height:70px;">
+                        <i data-lucide="log-out"
+                           class="text-danger"
+                           style="width:32px; height:32px;">
+                        </i>
+                    </div>
+                </div>
+
+                <h5 class="mb-2">Confirm Logout</h5>
+
+                <p class="text-muted mb-4">
+                    Are you sure you want to logout?
+                </p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm px-4"
+                            data-bs-dismiss="modal">
+                        No
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm px-4"
+                            onclick="submitLogout();">
+                        Yes
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<body class="fs-6 fw-thin">
+    <header class="py-1">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <h5 class="align-self-center mb-0 text-capitalize d-flex">
+                        @if (User.FindFirstValue("Tenant") == "BBINDIA" && company.LogoPath != null)
+                        {
+                            <img src="@company.LogoPath" alt="company-logo" style="width: 10%;" />
+                        }
+                        else if (company.LogoPath != null)
+                        {
+                            <img src="@company.LogoPath" alt="company-logo" />
+                        }
+                        <span class="d-flex align-items-center pb-3">Ticketing Management Software</span>
+                    </h5>
+                </div>
+                <div class="col-md-6 d-flex justify-content-end align-items-center">
+                    <div class="fs-6 px-1 mx-1 d-flex justify-content-around align-items-center">
+                        <div class="px-1">
+                            <small id="current-time" class="fw-normal fs-6"></small>
+                            <i data-lucide="clock" class="mx-1 fs-5"></i>
+                        </div>
+                        <div class="dropdown border-start border-secondary ps-2">
+
+                            <i data-lucide="user" class="user-icon" role="button" data-bs-toggle="dropdown"></i>
+
+                            <div class="dropdown-menu dropdown-menu-end p-0 shadow-sm border-0 rounded-3" style="min-width: 230px;">
+
+                                <!-- User Info Card -->
+                                <div class="p-1 d-flex align-items-center border-bottom">
+                                    <div class="avatar bg-light rounded-circle border d-flex align-items-center justify-content-center me-2 shadow-sm">
+                                        <i data-lucide="user" class="text-primary "></i>
+                                    </div>
+
+                                    <div class="lh-1">
+                                        <div class="fw-semibold text-capitalize">@(userDetails != null ? userDetails.Name : User.Identity.Name)</div>
+                                    </div>
+                                </div>
+
+                                <div class="p-1">
+                                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                                    {
+                                        <form id="logoutForm" method="post" asp-action="Logout" asp-controller="Login">
+                                            <!-- Auth Buttons -->
+                                            <div class="p-1">
+                                                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                                                {
+                                                    <!-- Logout Button -->
+                                                    <button type="button"
+                                                            class="bg-danger py-1 rounded-2 text-center small border-0 w-100 text-white"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#logoutModal">
+                                                        <i data-lucide="log-out" class="me-2"></i> Logout
+                                                    </button>
+
+                                                    <!-- Hidden Logout Form -->
+                                                    <form id="logoutForm"
+                                                          method="post"
+                                                          asp-controller="Login"
+                                                          asp-action="Logout">
+                                                    </form>
+
+                                                }
+                                                else
+                                                {
+                                                    <a href='@Url.TenantAction("Index", "Login")'
+                                                       class="btn btn-sm btn-primary w-100 py-2 rounded-3 small text-start">
+                                                        <i class="fa-solid fa-right-to-bracket me-2"></i> Login
+                                                    </a>
+                                                }
+                                            </div>
+
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a href='@Url.TenantAction("Index", "Login")'
+                                           class="btn btn-sm btn-primary w-100 py-2 rounded-3 small text-start">
+                                            <i class="fa-solid fa-right-to-bracket me-2"></i> Login
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg navbar-transparent bg-transparent py-1">
+        <div class="container-fluid">
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar">
+                <div class="offcanvas-header border-bottom d-lg-none">
+                    <h5 class="offcanvas-title">Menu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                </div>
+
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav mb-2 mb-lg-0">
+
+                        <li class="nav-item mx-2">
+                            <a class="nav-link py-0 d-flex align-items-center @(Active("Dashboard"))" href="@Url.TenantAction("Index", "Home")">
+                                <i data-lucide="layout-dashboard" class="me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        @* 						<li class="nav-item mx-2">
+							<a class="nav-link py-0 d-flex align-items-center" href="@Url.TenantAction("Report", "Home")">
+								<i data-lucide="layout-dashboard" class="me-1"></i> Report
+							</a>
+						</li> *@
+
+                        @if (userType == "Admin" || userType == "Customer" || userType == "Salesman" || userType == "Service Engineer")
+                        {
+                            <li class="nav-item mx-2">
+                                <a class="nav-link py-0 d-flex align-items-center" href="@Url.TenantAction("Index", "TicketDetails")">
+                                    <i data-lucide="ticket" class="me-1"></i> Tickets
+                                </a>
+                            </li>
+                        }
+
+                        @if (userType == "Admin")
+                        {
+                            <li class="nav-item mx-2 dropdown">
+                                <a class="nav-link py-0 d-flex align-items-center dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i data-lucide="users" class="me-1"></i> Users
+                                </a>
+                                <ul class="dropdown-menu shadow border-0 p-2 scrollable-dropdown">
+                                    @foreach (var item in userTypes)
+                                    {
+                                        //if (tenant == "kapoor" && item.Name == "User") { continue; }
+                                        if (item.Name == "User") { continue; }
+
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center" href="@Url.TenantAction("Index", "User", new { type = item.Name, typeId = item.Id })">
+
+                                                @if (item.Name == "Admin")
+                                                {
+                                                    <i data-lucide="user-cog" class="me-2"></i>
+                                                }
+                                                else if (item.Name == "Customer")
+                                                {
+                                                    <i data-lucide="user" class="me-2"></i>
+                                                }
+                                                else if (item.Name == "Service Engineer")
+                                                {
+                                                    <i data-lucide="wrench" class="me-2"></i>
+                                                }
+                                                else if (item.Name == "Salesman")
+                                                {
+                                                    <i data-lucide="briefcase" class="me-2"></i>
+                                                }
+                                                else if (item.Name == "User")
+                                                {
+                                                    <i data-lucide="users" class="me-2"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i data-lucide="circle" class="me-2"></i>
+                                                }
+
+                                                @item.Name
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+
+                            <li class="nav-item mx-2 dropdown">
+                                <a class="nav-link py-0 d-flex align-items-center dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i data-lucide="settings" class="me-1"></i> Master
+                                </a>
+                                <ul class="dropdown-menu shadow border-0 p-2 scrollable-dropdown">
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Company")"><i data-lucide="building-2" class="me-2"></i> Company</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Designation")"><i data-lucide="badge" class="me-2"></i> Designation</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Department")"><i data-lucide="layers" class="me-2"></i> Department</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Branch")"><i data-lucide="git-branch" class="me-2"></i> Branch</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Role")"><i data-lucide="user-check" class="me-2"></i> Roles</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Priority")"><i data-lucide="flag" class="me-2"></i> Priority</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "ComplaintType")"><i data-lucide="clipboard-list" class="me-2"></i> Complaint Type</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "ComplainReason")"><i data-lucide="help-circle" class="me-2"></i> Reason</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Status")"><i data-lucide="check-square" class="me-2"></i> Status</a></li>
+                                    @if (tenant == "kapoor" || tenant == "demoway")
+                                    {
+                                        @* <li><a class="dropdown-item" href="@Url.TenantAction("Holiday", "Holiday")"><i data-lucide="calendar" class="me-2"></i> Holiday</a></li> *@
+                                         <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Holiday")"><i data-lucide="calendar" class="me-2"></i> Holiday</a></li>
+                                        <li><a class="dropdown-item" href="@Url.TenantAction("Index", "CheckList")"><i data-lucide="clipboard-list" class="me-2"></i> Check List</a></li>
+                                        <li><a class="dropdown-item" href="@Url.TenantAction("Index", "MappingCheckList")"><i data-lucide="clipboard-list" class="me-2"></i> Mapping CheckList</a></li>
+                                    }
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "CheckList")"><i data-lucide="clipboard-list" class="me-2"></i> Check List</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "MappingCheckList")"><i data-lucide="clipboard-list" class="me-2"></i> Mapping CheckList</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item mx-2 dropdown">
+                                <a class="nav-link py-0 d-flex align-items-center dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i data-lucide="settings" class="me-1"></i> AMC Master
+                                </a>
+                                <ul class="dropdown-menu shadow border-0 p-2 scrollable-dropdown">
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Category")"><i data-lucide="folders" class="me-2"></i> Category</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "SubCategory")"><i data-lucide="folder-tree" class="me-2"></i> Sub Category</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Brand")"><i data-lucide="tag" class="me-2"></i> Brand</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Size")"><i data-lucide="maximize" class="me-2"></i> Size</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Color")"><i data-lucide="palette" class="me-2"></i> Color</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Quality")"><i data-lucide="check-circle" class="me-2"></i> Quality</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "MeasurementUnit")"><i data-lucide="ruler" class="me-2"></i> Unit</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "TaxMaster")"><i data-lucide="percent" class="me-2"></i> Tax</a></li>
+                                    <li><a class="dropdown-item" href="@Url.TenantAction("Index", "Item")"><i data-lucide="cpu" class="me-2"></i> @(User.FindFirstValue("Tenant") == "Kapoor" ? "Machine" : "Item")</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main role="main">
+        <div class="container-fluid py-2">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            &copy; 2025 Ticketing | Designed & Developed By -
+            <a href="http://www.wayinfotechsolutions.com/" target="_blank" class="text-light">WayInfotech Solutions</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.553.0/dist/umd/lucide.min.js"></script>
+    <script src="~/comman_js/layout.js"></script>
+
+    <script>
+        function submitLogout() {
+            document.getElementById("logoutForm").submit();
+        }
+    </script>
+
+
+    <script>
+        lucide.createIcons({
+            strokeWidth:1
+        });
+             setInterval(updateTime,0);
+        function updateTime() {
+            // Get current date and time
+            const now = new Date();
+
+            // Format the date and time as 'YYYY-MM-DD HH:MM:SS'
+            const formattedTime = now.toLocaleString('en-GB', {
+                hour12: false,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            // Set the innerHTML of the span with the current time
+            document.getElementById('current-time').innerHTML = formattedTime;
+        }
+
+        function getSalesmanValue(data) {
+            debugger
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+        function getServiceEngineerValue(data) {
+            debugger
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+        function getBranchValue(data) {
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+        function getAssignUserValue(data) {
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+         function getBreakDownValue(data) {
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+         function getEngineerValue(data) {
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+         function getStatusValue(data) {
+            if (data != undefined && data.Name != undefined)
+                return data.Name;
+            else
+                return "";
+        }
+
+        
+
+    </script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/main.js" asp-append-version="true"></script>
+    <script src="~/js/Item/upsert.js" asp-append-version="true"></script>
+    <script src="~/js/item/index.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

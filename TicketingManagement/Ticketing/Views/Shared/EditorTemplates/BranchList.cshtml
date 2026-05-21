@@ -1,0 +1,23 @@
+﻿@using Kendo.Mvc.UI
+@model TicketingModel.Customer.BranchDropdownDto
+
+
+@(Html.Kendo().MultiColumnComboBoxFor(m => m)
+    .DataTextField("Name")
+    .DataValueField("Id")
+    .Placeholder("Select branch")
+    .FilterFields(new string[] { "Name" })
+    .Filter("contains")
+    .MinLength(1)
+    .DataSource(source =>
+    {
+        source.Custom()
+           .Transport(transport => transport.Read("GetAllBranches", "Branch")
+           );
+    })
+
+    .Virtual(v => v.ValueMapper("valueMapper"))
+    .Events(events => events.Change("onBranchChange").DataBound("onBranchDataBound"))
+
+)
+

@@ -1,0 +1,20 @@
+﻿@using Kendo.Mvc.UI
+@using TicketingModel.TicketDetails
+@model List<PendingDepartmentByTypeDto>
+
+@(Html.Kendo().Grid(Model)
+    .Name("gridPendingDept")
+    .Columns(c =>
+    {
+        c.Bound(p => p.TicketId).Hidden();
+        c.Bound(p => p.DepartmentName).Title("Department");
+        c.Bound(p => p.MachineName).Title("Machine");
+        c.Bound(p => p.PendingHours).Title("Pending Hours");
+        c.Bound(p => p.CreatedOn).Title("Created On").Format("{0:dd-MM-yyyy HH:mm}");
+    })
+    .Scrollable(s => s.Height(350))
+    .DataSource(ds => ds.Ajax()
+        .ServerOperation(false)
+        .Read(r => r.Action("GetPendingDepartmentsByType", "Home"))
+    )
+)

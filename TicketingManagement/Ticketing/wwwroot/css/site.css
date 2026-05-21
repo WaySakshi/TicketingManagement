@@ -1,0 +1,600 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+:root {
+    --primaryGradient: radial-gradient(#6e3cbb,#7240BC,#8759BE);
+    --navTextColor: #ddd;
+    --uniFont: "Inter", sans-serif;
+}
+
+/*thead th, col.k-sorted, .k-table-th.k-sorted, .dropdown-item.active, .dropdown-item:active {*/
+/*background: linear-gradient(to right, rgb(91, 37, 185), rgb(107 56 187));*/
+/*background: linear-gradient(to right, rgb(9 24 207), rgb(27 27 28));
+    color: #fff;
+}*/
+thead {
+    /*    background: linear-gradient(to right, navy, midnightblue);*/
+    background: linear-gradient(to right, rgb(91, 37, 185), rgb(142, 97, 191));
+    color: white !important;
+}
+
+.k-grid td, .k-grid .k-table-td {
+    background-color: whitesmoke;
+    border-width: 0;
+    border-bottom: 1px solid #eee !important;
+}
+
+.k-button-solid-base {
+    background: #fff
+}
+
+thead th svg {
+    color: var(--navTextColor)
+}
+/* Use flexbox layout for body */
+body {
+    font-family: var(--uniFont);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+td, th, td span, th span {
+    font-family: var(--uniFont);
+}
+
+.nav-link:focus, .nav-link:hover, .navbar-nav .nav-link.active, .navbar-nav .nav-link.show {
+    color: white;
+}
+
+.barcode.k-barcode text {
+    font-size: .85rem !important;
+    font-family: var(--uniFont);
+}
+
+nav svg, button svg {
+    stroke-width: 2;
+}
+/*
+svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1;
+}*/
+
+.py-2 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+}
+
+.nav-link {
+    color: #fff !important;
+}
+/* Main content should expand to fill available space */
+main {
+    flex: 1;
+    overflow-y: visible;
+}
+
+/* Navbar / Header Styling - Shared for all pages */
+.navbar, .customBgGradient {
+    background: linear-gradient(to right, rgb(91, 37, 185), rgb(107 56 187));
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+/*    height:40px;*/
+
+}
+
+    /* Logout button */
+    .navbar .btn-link.nav-link {
+        color: #fff !important;
+        font-size: 14px;
+        padding: 0;
+        margin: 0;
+    }
+
+        .navbar .btn-link.nav-link:hover {
+            color: #ffdd57 !important;
+            text-decoration: none;
+        }
+
+/* Page header inside content (optional) */
+.page-header {
+    background: linear-gradient(90deg, #f9f9f9, #ececec);
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 8px 18px;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+    .page-header h5 {
+        font-size: 15px;
+        letter-spacing: 0.3px;
+        margin: 0;
+        font-weight: 600;
+    }
+
+/* Footer styling similar to header */
+footer.footer {
+    background: var(--primaryGradient);
+/*    background: linear-gradient(to right, navy, midnightblue);*/
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 -1px 3px rgba(0,0,0,0.1);
+}
+
+    footer.footer a {
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+footer.footer {
+    margin-top: auto;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+.asterisk_input {
+    position: relative;
+}
+
+    .asterisk_input::after {
+        content: "*";
+        color: red;
+        position: absolute;
+        right: -2%;
+        transform: translateY(-25%);
+        pointer-events: none;
+    }
+
+.form-control {
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.smaller {
+    font-size: .75rem
+}
+
+.k-toolbar {
+    border-color: #d6e3ff;
+    color: #212529;
+}
+
+#toast-container {
+    position: fixed;
+    top: 60px;
+    right: 25px;
+    z-index: 9999;
+}
+
+.toast-message {
+    min-width: 270px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateX(100%);
+    animation: slideIn 0.5s forwards, fadeOut 4.5s 2.5s forwards;
+}
+
+    .toast-message.success {
+        background-color: #28a745;
+    }
+
+    .toast-message.error {
+        background-color: #dc3545;
+    }
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+.user-icon {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    color: #555;
+    transition: .2s;
+}
+
+    .user-icon:hover {
+        color: #000;
+    }
+
+.avatar {
+    width: 38px;
+    height: 38px;
+}
+
+.dropdown-menu {
+    animation: fadeIn 0.15s ease-in-out;
+}
+
+header {
+    background: url(/Images/hero-bg.svg) no-repeat center;
+    background-size: cover;
+}
+
+.aspect-ratio {
+    aspect-ratio: 3/2;
+}
+
+.k-button-flat-primary {
+    color: #6e3cbd;
+}
+
+.k-pager {
+    color: #8255c1;
+}
+
+.error {
+    color: rgb(220,53,59) !important
+}
+
+.k-window-titlebar {
+    background: linear-gradient(to right, #6531ba, #8253be);
+/*    background: linear-gradient(to right, navy, midnightblue);*/
+    color: #fff;
+    /*    overflow: hidden;
+    background-size: cover;
+    background-position: center;*/
+}
+
+.k-window {
+    border-radius: 12px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+}
+
+.btn.btn-sm.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #7645bc;
+    --bs-btn-border-color: #7c4cbd;
+}
+
+}
+
+footer.footer {
+    background: linear-gradient(to right, rgb(91, 37, 185), rgba(142, 97, 191, 0.91));
+}
+
+.navbar, .customBgGradient {
+    background: linear-gradient(to right, rgb(91, 37, 185), rgb(142, 97, 191));
+/*    background: linear-gradient(to right, navy, midnightblue);*/
+    /*border-radius: 8px;*/
+}
+
+img {
+    width: 20%;
+}
+
+.btn:hover {
+    color: var(--bs-btn-hover-color);
+    background-color: #865ac2;
+    border-color: #8a5ec3;
+}
+
+.btn-danger {
+    border: var(--bs-btn-border-width) solid #794ac1;
+    border: var(--bs-btn-border-width) solid #794ac1;
+    border-radius: var(--bs-btn-border-radius);
+    background-color: #7a4bc1;
+}
+
+a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+}
+
+
+/*toster messages z-index*/
+#toast-container {
+    z-index: 99999; 
+}
+@media (max-width: 576px) {
+
+    /* cards stack nicely */
+    .card {
+        margin-bottom: 16px;
+    }
+
+    /* reduce card height */
+    .card-body {
+        padding: 12px;
+    }
+    img {
+        width: 23% !important;
+    }
+
+    .h5, h5 {
+        font-size: 1rem !important;
+        gap: 12px !important;
+        font-family: Roboto, sans-serif;
+        font-weight: 600;
+    
+    }
+
+    .k-window {
+        min-width: 90px;
+        min-height: 50px;
+        width: 399px;
+        display: inline-flex;
+        top: 0px;
+        left: 0px;
+        z-index: 11502;
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* donut chart height */
+    #ticketDonutChart,
+    #forceDonut {
+        height: 280px!important;
+    }
+
+    /* text size fix */
+    .fs-4 {
+        font-size: 1.4rem !important;
+    }
+
+}
+/* ===============================
+   KENDO WINDOW – MOBILE ONLY
+   =============================== */
+@media (max-width: 767px) {
+
+    /* Window container */
+    .k-window {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100vh !important;
+        top: 0 !important;
+        left: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+    }
+
+    /* Title bar */
+    .k-window-titlebar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    /* Content area */
+    .k-window-content {
+        height: calc(100vh - 48px) !important; /* subtract titlebar */
+        overflow-y: auto !important;
+        padding: 12px !important;
+    }
+
+    /* Remove inline flex issue */
+    .k-window[style*="inline-flex"] {
+        display: block !important;
+    }
+
+    /* Forms spacing tighter on mobile */
+    .k-window .row > div {
+        margin-bottom: 12px;
+    }
+
+    /* Buttons full width */
+    .k-window .btn {
+        width: 100%;
+    }
+
+}
+@media (max-width: 991px) {
+    /* 1. Make it a 'half' slider */
+    .offcanvas-end {
+        width: 70% !important;
+    }
+
+    /* 2. Custom Scrollbar Styling for the slider */
+    .offcanvas-body::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .offcanvas-body::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 10px;
+    }
+
+    /* 3. Text & Dropdown Fixes */
+    .offcanvas-body .nav-link {
+        color: #333 !important;
+        padding: 12px 5px !important;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    /* Ensure dropdowns don't hide behind the bottom of the slider */
+    .offcanvas-body .dropdown-menu {
+        position: static !important;
+        transform: none !important;
+        background-color: #fafafa;
+    }
+}
+
+/* DESKTOP RESET: Keeps your original desktop look 100% same */
+@media (min-width: 992px) {
+    .offcanvas {
+        visibility: visible !important;
+        transform: none !important;
+        position: static !important;
+        background: transparent !important;
+        width: auto !important;
+    }
+
+    .offcanvas-body {
+        overflow: visible !important;
+        display: block !important;
+    }
+}
+
+    .navbar-toggler-icon {
+        width: .85em;
+        height: .85em;
+        background-color: #ffffff !important;
+    }
+
+    .navbar-toggler {
+        border-color: #fff;
+    }
+
+    .navbar-toggler-icon {
+        filter: invert(1);
+    }
+
+    @media (max-width: 991px) {
+        .navbar-toggler {
+            border-color: #fff;
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+    }
+/* Mobile responsive – Logout / Login section */
+/*@media (max-width: 991px) {*/
+
+    /* Outer spacing */
+    /*.offcanvas-body .p-1 {
+        padding: 8px !important;
+    }*/
+
+    /* Logout / Login button */
+    /*.offcanvas-body button,
+    .offcanvas-body a.btn {
+        font-size: 14px;
+        padding: 10px 12px !important;
+        border-radius: 8px;
+    }*/
+
+    /* Icon alignment */
+    /*.offcanvas-body i {
+        font-size: 16px;
+        margin-right: 8px;
+    }*/
+
+    /* Full-width touch friendly */
+    /*.offcanvas-body button,
+    .offcanvas-body a {
+        min-height: 44px;*/ /* good mobile touch size */
+    /*}
+}*/
+
+.form-control {
+    font-size: 0.75rem;
+}
+.bg-white {
+    --bs-bg-opacity: 1;
+    background-color: rgb(103 58 170) !important;
+}
+
+
+/*.bg-danger {
+    --bs-bg-opacity: 1;
+    background-color: linear-gradient(135deg, #9e9e9e, #757575, #616161)!important;
+}
+span.badge.bg-danger {
+    background-color: linear-gradient(135deg, #9e9e9e, #757575, #616161)!important;
+}*/
+.priority-card {
+    height: 320px;
+    position: relative;
+}
+
+@media (max-width: 768px) {
+    .priority-card {
+        height: 280px;
+    }
+}
+
+.bg-danger {
+    --bs-bg-opacity: 1;
+    background-color: rgb(0 0 0 / 49%) !important;
+}
+
+
+.priority-card {
+    height: 320px;
+    position: relative;
+}
+
+@media (max-width: 768px) {
+    .priority-card {
+        height: 280px;
+    }
+}
+
+
+
+/*.card.border-0.bg-light.rounded-3.p-3 {
+    display: inline;*/
+    /* margin-right: 21px; */
+    /*font-size: 15px;
+}*/
+
+
+#machineAccordion {
+    width: 322% 1472.59px !important;
+
+}
+/* Desktop (as it is) */
+#machineAccordion {
+    width: 322% !important;
+}
+
+/* Mobile view */
+@media (max-width: 768px) {
+
+    #machineAccordion {
+        width: 100% !important; /* reset width */
+    }
+
+        /* Horizontal ko vertical me convert karega */
+        #machineAccordion .accordion-body .d-flex {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 10px;
+        }
+}
+
+@media (max-width: 768px) {
+    #machineAccordion .accordion-body div {
+        width: 100%;
+    }
+}
+
+
+
